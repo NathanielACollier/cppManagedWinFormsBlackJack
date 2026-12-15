@@ -40,8 +40,7 @@ class Program
                     },
                     style: "width:300px;");
 
-                h.Image("SelectedCardImage",
-                    style: "width:150px; height:200px;");
+                h.Image("SelectedCardImage");
             });
         });
 
