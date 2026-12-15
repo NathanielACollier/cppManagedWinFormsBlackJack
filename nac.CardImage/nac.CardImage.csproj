@@ -1,12 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
 	  <LangVersion>latestmajor</LangVersion>
   </PropertyGroup>
 
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+  </ItemGroup>
+
 	<ItemGroup>
-		<EmbeddedResource Include="cards\**\*.*" />
+		<EmbeddedResource Include="cards\**\*.bmp" Exclude="cards\**\Thumbs.db" />
 	</ItemGroup>
 
 </Project>

@@ -102,11 +102,11 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Data" />
   </ItemGroup>
-  <!-- Load card files -->
   <ItemGroup>
-    <Content Include="cards\**\*.bmp">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
+    <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj">
+      <Project>{2d77a8ae-0762-46a5-9bd2-b1d5fcb04fe0}</Project>
+      <Name>nac.CardImage</Name>
+    </ProjectReference>
   </ItemGroup>
   <!-- load icon file-->
   <ItemGroup>

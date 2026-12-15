@@ -714,7 +714,7 @@ namespace blackjack
             cardcount_textbox.Text = temp;
             buffer.Clear();
             Card cur_card = pc.GetCurrentCard();
-            card_drawn.Image = cardlist.Images[cur_card.Index];
+            card_drawn.Image = cardlist.Images[nac.CardImage.Card.GetSlotNames()[cur_card.Index]];
             DisplayCards();
         }
 
@@ -763,22 +763,23 @@ namespace blackjack
             int x = pc.GetNumCards();
 
             if (x == 1) return;
-            if (x >= 2) { card1.Image = cardlist.Images[pc.GetCardIndex(0)]; }
-            if (x >= 3) { card2.Image = cardlist.Images[pc.GetCardIndex(1)]; }
-            if (x >= 4) { card3.Image = cardlist.Images[pc.GetCardIndex(2)]; }
-            if (x >= 5) { card4.Image = cardlist.Images[pc.GetCardIndex(3)]; }
-            if (x >= 6) { card5.Image = cardlist.Images[pc.GetCardIndex(4)]; }
-            if (x >= 7) { card6.Image = cardlist.Images[pc.GetCardIndex(5)]; }
-            if (x >= 8) { card7.Image = cardlist.Images[pc.GetCardIndex(6)]; }
-            if (x >= 9) { card8.Image = cardlist.Images[pc.GetCardIndex(7)]; }
-            if (x >= 10) { card9.Image = cardlist.Images[pc.GetCardIndex(8)]; }
-            if (x >= 11) { card10.Image = cardlist.Images[pc.GetCardIndex(9)]; }
-            if (x >= 12) { card11.Image = cardlist.Images[pc.GetCardIndex(10)]; }
+            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
+            if (x >= 2) { card1.Image = cardlist.Images[slotNames[pc.GetCardIndex(0)]]; }
+            if (x >= 3) { card2.Image = cardlist.Images[slotNames[pc.GetCardIndex(1)]]; }
+            if (x >= 4) { card3.Image = cardlist.Images[slotNames[pc.GetCardIndex(2)]]; }
+            if (x >= 5) { card4.Image = cardlist.Images[slotNames[pc.GetCardIndex(3)]]; }
+            if (x >= 6) { card5.Image = cardlist.Images[slotNames[pc.GetCardIndex(4)]]; }
+            if (x >= 7) { card6.Image = cardlist.Images[slotNames[pc.GetCardIndex(5)]]; }
+            if (x >= 8) { card7.Image = cardlist.Images[slotNames[pc.GetCardIndex(6)]]; }
+            if (x >= 9) { card8.Image = cardlist.Images[slotNames[pc.GetCardIndex(7)]]; }
+            if (x >= 10) { card9.Image = cardlist.Images[slotNames[pc.GetCardIndex(8)]]; }
+            if (x >= 11) { card10.Image = cardlist.Images[slotNames[pc.GetCardIndex(9)]]; }
+            if (x >= 12) { card11.Image = cardlist.Images[slotNames[pc.GetCardIndex(10)]]; }
         }
 
         private void ClearCards()
         {
-            card_drawn.Image = cardlist.Images[54];
+            card_drawn.Image = cardlist.Images[nac.CardImage.Card.BackSlotName];
             card1.Image = null;
             card2.Image = null;
             card3.Image = null;
@@ -803,29 +804,30 @@ namespace blackjack
         private void DisplayBonus()
         {
             int pscore = pc.CountCards();
+            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
             if (pscore >= 15)
             {
                 bonus_card1.Show();
                 bv[0] = RNUM(55, 64);
-                bonus_card1.Image = cardlist.Images[bv[0]];
+                bonus_card1.Image = cardlist.Images[slotNames[bv[0]]];
             }
             if (pscore >= 30)
             {
                 bonus_card2.Show();
                 bv[1] = RNUM(55, 64);
-                bonus_card2.Image = cardlist.Images[bv[1]];
+                bonus_card2.Image = cardlist.Images[slotNames[bv[1]]];
             }
             if (pscore >= 45)
             {
                 bonus_card3.Show();
                 bv[2] = RNUM(55, 64);
-                bonus_card3.Image = cardlist.Images[bv[2]];
+                bonus_card3.Image = cardlist.Images[slotNames[bv[2]]];
             }
             if (pscore >= 60)
             {
                 bonus_card4.Show();
                 bv[3] = RNUM(55, 64);
-                bonus_card4.Image = cardlist.Images[bv[3]];
+                bonus_card4.Image = cardlist.Images[slotNames[bv[3]]];
             }
         }
 
@@ -862,7 +864,7 @@ namespace blackjack
         private void Form1_Load(object sender, EventArgs e)
         {
             LoadCardImages();
-            card_drawn.Image = cardlist.Images[54];
+            card_drawn.Image = cardlist.Images[nac.CardImage.Card.BackSlotName];
             computerscoreTextbox.Text = "0";
             computerwinTextbox.Text = "0";
             cardcount_textbox.Text = "0";
@@ -940,7 +942,7 @@ namespace blackjack
             cardcount_textbox.Text = temp;
             buffer.Clear();
             Card cur_card = pc.GetCurrentCard();
-            card_drawn.Image = cardlist.Images[cur_card.Index];
+            card_drawn.Image = cardlist.Images[nac.CardImage.Card.GetSlotNames()[cur_card.Index]];
             DisplayBonus();
         }
 
@@ -1001,50 +1003,16 @@ namespace blackjack
 
         private void LoadCardImages()
         {
-            string[] cardImageNames = new string[]
-            {
-                // order defines cardlist index = card.Index in CardDeck.DeckCards
-                "ace_heart.bmp", "ace_diamond.bmp", "ace_spade.bmp", "ace_club.bmp",
-                "two_heart.bmp", "two_diamond.bmp", "two_spade.bmp", "two_club.bmp",
-                "three_heart.bmp", "three_diamond.bmp", "three_spade.bmp", "three_club.bmp",
-                "four_heart.bmp", "four_diamond.bmp", "four_spade.bmp", "four_club.bmp",
-                "five_heart.bmp", "five_diamond.bmp", "five_spade.bmp", "five_club.bmp",
-                "six_heart.bmp", "six_diamond.bmp", "six_spade.bmp", "six_club.bmp",
-                "seven_heart.bmp", "seven_diamond.bmp", "seven_spade.bmp", "seven_club.bmp",
-                "eight_heart.bmp", "eight_diamond.bmp", "eight_spade.bmp", "eight_club.bmp",
-                "nine_heart.bmp", "nine_diamond.bmp", "nine_spade.bmp", "nine_club.bmp",
-                "ten_heart.bmp", "ten_diamond.bmp", "ten_spade.bmp", "ten_club.bmp",
-                "jack_heart.bmp", "jack_diamond.bmp", "jack_spade.bmp", "jack_club.bmp",
-                "queen_heart.bmp", "queen_diamond.bmp", "queen_spade.bmp", "queen_club.bmp",
-                "king_heart.bmp", "king_diamond.bmp", "king_spade.bmp", "king_club.bmp",
-                "joker_one.bmp", "joker_two.bmp",
-                "back_bj.bmp",
-                "back_bj.bmp", "back_bj.bmp", "back_bj.bmp", "back_bj.bmp", "back_bj.bmp",
-                "back_bj.bmp", "back_bj.bmp", "back_bj.bmp", "back_bj.bmp"
-            };
-
-            List<string> cardResources = nac.CardImage.Card.GetCardList();
-
             cardlist.ImageSize = new Size(71, 96);
             cardlist.ColorDepth = ColorDepth.Depth24Bit;
 
-            foreach (string imageName in cardImageNames)
+            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
+
+            for (int slot = 0; slot < slotNames.Count; slot++)
             {
-                string resourceName = cardResources
-                            .FirstOrDefault(name =>
-                                  name.EndsWith("." + imageName,
-                                                 StringComparison.OrdinalIgnoreCase));
-
-                if (resourceName == null)
-                {
-                    throw new Exception($"Card image [{imageName}] not found in nac.CardImage");
-                }
-
-                using (Stream imgStream =
-                            typeof(nac.CardImage.Card).Assembly.GetManifestResourceStream(resourceName))
-                {
-                    cardlist.Images.Add(Image.FromStream(imgStream));
-                }
+                string slotName = slotNames[slot];
+                cardlist.Images.Add(nac.CardImage.Card.GetImage(slotName));
+                cardlist.Images.SetKeyName(slot, slotName);
             }
         }
 

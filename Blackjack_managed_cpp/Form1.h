@@ -203,32 +203,33 @@ protected:
 	this box checks for each condition and "turns on" the picture box that meets the condition
 	*/
 	void display_cards()
-	{  
+	{
 	 int x = pc->get_num_cards();
-     
+
 	 if( x == 1 ) return;
+	 array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
      if( x >= 2 )
-		 card1->Image = cardlist->Images[ pc->get_cardindex(0) ];
+		 card1->Image = cardlist->Images[ slotNames[ pc->get_cardindex(0) ] ];
      if( x >= 3 )
-		 card2->Image = cardlist->Images[ pc->get_cardindex(1) ];
+		 card2->Image = cardlist->Images[ slotNames[ pc->get_cardindex(1) ] ];
      if( x >= 4 )
-		 card3->Image = cardlist->Images[ pc->get_cardindex(2) ];
+		 card3->Image = cardlist->Images[ slotNames[ pc->get_cardindex(2) ] ];
      if( x >= 5 )
-		 card4->Image = cardlist->Images[ pc->get_cardindex(3) ];
+		 card4->Image = cardlist->Images[ slotNames[ pc->get_cardindex(3) ] ];
      if( x >= 6 )
-		 card5->Image = cardlist->Images[ pc->get_cardindex(4) ];
+		 card5->Image = cardlist->Images[ slotNames[ pc->get_cardindex(4) ] ];
      if( x >= 7 )
-		 card6->Image = cardlist->Images[ pc->get_cardindex(5) ];
+		 card6->Image = cardlist->Images[ slotNames[ pc->get_cardindex(5) ] ];
      if( x >= 8 )
-		 card7->Image = cardlist->Images[ pc->get_cardindex(6) ];
+		 card7->Image = cardlist->Images[ slotNames[ pc->get_cardindex(6) ] ];
      if( x >= 9 )
-		 card8->Image = cardlist->Images[ pc->get_cardindex(7) ];
+		 card8->Image = cardlist->Images[ slotNames[ pc->get_cardindex(7) ] ];
      if( x >= 10)
-		 card9->Image = cardlist->Images[ pc->get_cardindex(8) ];
+		 card9->Image = cardlist->Images[ slotNames[ pc->get_cardindex(8) ] ];
      if( x >= 11)
-		 card10->Image = cardlist->Images[ pc->get_cardindex(9) ];
+		 card10->Image = cardlist->Images[ slotNames[ pc->get_cardindex(9) ] ];
      if( x >= 12)
-		 card11->Image = cardlist->Images[ pc->get_cardindex(10) ];
+		 card11->Image = cardlist->Images[ slotNames[ pc->get_cardindex(10) ] ];
 
 	}
     
@@ -239,7 +240,7 @@ protected:
 	*/
 	void clear_cards()
 	{
-    card_drawn->Image = cardlist->Images[54];
+    card_drawn->Image = cardlist->Images[ gcnew String( nac::CardImage::Card::BackSlotName ) ];
 	card1->Image = nullptr;
 	 card2->Image = nullptr; card3->Image = nullptr; card4->Image = nullptr; card5->Image = nullptr;
 	card6->Image = nullptr; card7->Image = nullptr; card8->Image = nullptr; card9->Image = nullptr; card10->Image = nullptr;
@@ -251,30 +252,31 @@ protected:
 	void display_bonus()
 	{
 	 int pscore = pc->tscore();
+	 array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
      // 4 levels of bonus cards
-	 if( pscore >= 15 ) 
+	 if( pscore >= 15 )
 	 {
 		 bonus_card1->Show();
          bv[0] = RNUM( 55, 64 );
-         bonus_card1->Image = cardlist->Images[ bv[0] ];
+         bonus_card1->Image = cardlist->Images[ slotNames[ bv[0] ] ];
 	 }
-	 if( pscore >= 30 ) 
+	 if( pscore >= 30 )
 	 {
 		 bonus_card2->Show();
              bv[1] = RNUM( 55, 64 );
-             bonus_card2->Image = cardlist->Images[ bv[1] ];
+             bonus_card2->Image = cardlist->Images[ slotNames[ bv[1] ] ];
 	 }
 	 if( pscore >= 45 )
 	 {
 	     bonus_card3->Show();
          bv[2] = RNUM( 55, 64 );
-         bonus_card3->Image = cardlist->Images[ bv[2] ];
+         bonus_card3->Image = cardlist->Images[ slotNames[ bv[2] ] ];
 	 }
-	 if( pscore >= 60 ) 
+	 if( pscore >= 60 )
 	 {
          bonus_card4->Show();
          bv[3] = RNUM( 55, 64 );
-         bonus_card4->Image = cardlist->Images[ bv[3] ];
+         bonus_card4->Image = cardlist->Images[ slotNames[ bv[3] ] ];
 	 }
 	}
 
@@ -436,9 +438,10 @@ protected:
         cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
 		buffer->str(""); // clears out the buffer
 		card cur_card = pc->get_currentcard(); // gets the card that was drawn when hit was pressed
-        card_drawn->Image = cardlist->Images[ cur_card.index ]; // uses the cardlist image list and the index of the
+		array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+        card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ]; // uses the cardlist image list and the index of the
 			                                                                         // current card to display the card drawn
-		display_cards(); 
+		display_cards();
 	}
 
 	// calc_winner function
@@ -753,71 +756,6 @@ protected:
 			// 
             this->cardlist = LoadCardsImageListFromCardFiles();
 			this->cardlist->TransparentColor = System::Drawing::Color::Transparent;
-            this->cardlist->Images->SetKeyName(0, L"");
-			this->cardlist->Images->SetKeyName(1, L"");
-			this->cardlist->Images->SetKeyName(2, L"");
-			this->cardlist->Images->SetKeyName(3, L"");
-			this->cardlist->Images->SetKeyName(4, L"");
-			this->cardlist->Images->SetKeyName(5, L"");
-			this->cardlist->Images->SetKeyName(6, L"");
-			this->cardlist->Images->SetKeyName(7, L"");
-			this->cardlist->Images->SetKeyName(8, L"");
-			this->cardlist->Images->SetKeyName(9, L"");
-			this->cardlist->Images->SetKeyName(10, L"");
-			this->cardlist->Images->SetKeyName(11, L"");
-			this->cardlist->Images->SetKeyName(12, L"");
-			this->cardlist->Images->SetKeyName(13, L"");
-			this->cardlist->Images->SetKeyName(14, L"");
-			this->cardlist->Images->SetKeyName(15, L"");
-			this->cardlist->Images->SetKeyName(16, L"");
-			this->cardlist->Images->SetKeyName(17, L"");
-			this->cardlist->Images->SetKeyName(18, L"");
-			this->cardlist->Images->SetKeyName(19, L"");
-			this->cardlist->Images->SetKeyName(20, L"");
-			this->cardlist->Images->SetKeyName(21, L"");
-			this->cardlist->Images->SetKeyName(22, L"");
-			this->cardlist->Images->SetKeyName(23, L"");
-			this->cardlist->Images->SetKeyName(24, L"");
-			this->cardlist->Images->SetKeyName(25, L"");
-			this->cardlist->Images->SetKeyName(26, L"");
-			this->cardlist->Images->SetKeyName(27, L"");
-			this->cardlist->Images->SetKeyName(28, L"");
-			this->cardlist->Images->SetKeyName(29, L"");
-			this->cardlist->Images->SetKeyName(30, L"");
-			this->cardlist->Images->SetKeyName(31, L"");
-			this->cardlist->Images->SetKeyName(32, L"");
-			this->cardlist->Images->SetKeyName(33, L"");
-			this->cardlist->Images->SetKeyName(34, L"");
-			this->cardlist->Images->SetKeyName(35, L"");
-			this->cardlist->Images->SetKeyName(36, L"");
-			this->cardlist->Images->SetKeyName(37, L"");
-			this->cardlist->Images->SetKeyName(38, L"");
-			this->cardlist->Images->SetKeyName(39, L"");
-			this->cardlist->Images->SetKeyName(40, L"");
-			this->cardlist->Images->SetKeyName(41, L"");
-			this->cardlist->Images->SetKeyName(42, L"");
-			this->cardlist->Images->SetKeyName(43, L"");
-			this->cardlist->Images->SetKeyName(44, L"");
-			this->cardlist->Images->SetKeyName(45, L"");
-			this->cardlist->Images->SetKeyName(46, L"");
-			this->cardlist->Images->SetKeyName(47, L"");
-			this->cardlist->Images->SetKeyName(48, L"");
-			this->cardlist->Images->SetKeyName(49, L"");
-			this->cardlist->Images->SetKeyName(50, L"");
-			this->cardlist->Images->SetKeyName(51, L"");
-			this->cardlist->Images->SetKeyName(52, L"");
-			this->cardlist->Images->SetKeyName(53, L"");
-			this->cardlist->Images->SetKeyName(54, L"");
-			this->cardlist->Images->SetKeyName(55, L"");
-			this->cardlist->Images->SetKeyName(56, L"");
-			this->cardlist->Images->SetKeyName(57, L"");
-			this->cardlist->Images->SetKeyName(58, L"");
-			this->cardlist->Images->SetKeyName(59, L"");
-			this->cardlist->Images->SetKeyName(60, L"");
-			this->cardlist->Images->SetKeyName(61, L"");
-			this->cardlist->Images->SetKeyName(62, L"");
-			this->cardlist->Images->SetKeyName(63, L"");
-			this->cardlist->Images->SetKeyName(64, L"");
 			// 
 			// card2
 			// 
@@ -1073,8 +1011,8 @@ protected:
 
     private: System::Void Form1_Load(System::Object^  sender, System::EventArgs^  e)
 			 {
-				 // sets the Card Drawn image to back_bj.bmp wich is the 54th item in the cardlist
-              card_drawn->Image = cardlist->Images[54];
+				 // sets the Card Drawn image to back_bj.bmp
+              card_drawn->Image = cardlist->Images[ gcnew String( nac::CardImage::Card::BackSlotName ) ];
 				 // initilizes some textboxes on the main form to 0
 			  computerscore_textbox->Text = L"0";
 			  computerwin_textbox->Text = L"0";
@@ -1100,31 +1038,20 @@ protected:
 			imageList->ImageSize = System::Drawing::Size(71, 96); // Adjust size as needed
 			imageList->TransparentColor = System::Drawing::Color::Transparent;
 
-			// Get the path to your cards folder
-			System::String^ currentDir = System::IO::Directory::GetCurrentDirectory();
-			System::String^ cardsPath = System::IO::Path::Combine(currentDir, "cards");
+			array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
 
-			// Check if folder exists
-			if (!System::IO::Directory::Exists(cardsPath))
-			{
-				throw gcnew System::IO::DirectoryNotFoundException("Cards folder not found: " + cardsPath);
-			}
-
-			// Get all image files from the folder
-			cli::array<System::String^>^ imageFiles = System::IO::Directory::GetFiles(cardsPath, "*.bmp");
-
-			// Load each image
-			for (int i = 0; i < imageFiles->Length; i++)
+			for (int i = 0; i < slotNames->Length; i++)
 			{
 				try
 				{
-					System::Drawing::Image^ img = System::Drawing::Image::FromFile(imageFiles[i]);
-					imageList->Images->Add(img);
+					System::Drawing::Image^ img = nac::CardImage::Card::GetImage( slotNames[i] );
+					imageList->Images->Add( img );
+					imageList->Images->SetKeyName( i, slotNames[i] );
 				}
 				catch (System::Exception^ ex)
 				{
-					// Handle individual file errors but continue loading others
-					System::Console::WriteLine("Error loading image " + imageFiles[i] + ": " + ex->Message);
+					// Handle individual image errors but continue loading others
+					System::Console::WriteLine("Error loading image " + slotNames[i] + ": " + ex->Message);
 				}
 			}
 
@@ -1238,7 +1165,8 @@ protected:
               cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
 			  buffer->str(""); // clears out the buffer
           card cur_card = pc->get_currentcard();  // gets the card object for the current card
-          card_drawn->Image = cardlist->Images[ cur_card.index ];  // draws the current card
+          array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+          card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ];  // draws the current card
 		  display_bonus();
 		 }
 
