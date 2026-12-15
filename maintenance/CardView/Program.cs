@@ -34,7 +34,7 @@ class Program
                         }
                     }
                 },
-                style: "width:300px;");
+                style: "width:300px; height:350px;");
 
             h.Image("SelectedCardImage",
                 style: "width:150px; height:200px;");
