@@ -75,9 +75,18 @@ public static class Card
 
     public static System.Drawing.Image GetImage(string slotName)
     {
+        // Try SVG first (higher quality), fall back to BMP
         string resourceName = GetCardList()
             .FirstOrDefault(name =>
-                name.EndsWith("." + slotName + ".bmp", StringComparison.OrdinalIgnoreCase));
+                name.EndsWith("." + slotName + ".svg", StringComparison.OrdinalIgnoreCase));
+
+        if (resourceName == null)
+        {
+            // Fall back to BMP
+            resourceName = GetCardList()
+                .FirstOrDefault(name =>
+                    name.EndsWith("." + slotName + ".bmp", StringComparison.OrdinalIgnoreCase));
+        }
 
         if (resourceName == null)
         {
@@ -98,6 +107,17 @@ public static class Card
 
         byte[] bytes = raw.ToArray();
         var tempStream = new MemoryStream(bytes);
+        
+        // SVG files need special handling - they're XML, not raster images
+        if (resourceName.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+        {
+            // For SVG, we need to render it to a bitmap
+            // For now, return a placeholder or use a SVG renderer
+            // TODO: Add proper SVG rendering support
+            throw new NotSupportedException(
+                $"SVG rendering not yet implemented for [{resourceName}]");
+        }
+        
         var image = System.Drawing.Image.FromStream(tempStream);
         var result = new System.Drawing.Bitmap(image);
         image.Dispose();

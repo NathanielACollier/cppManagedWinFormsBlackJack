@@ -32,6 +32,11 @@ class Program
                                 image.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
                                 viewModel.SelectedCardImage = stream.ToArray();
                             }
+                            catch (NotSupportedException)
+                            {
+                                // SVG not yet supported - show message
+                                viewModel.SelectedCardImage = null;
+                            }
                             catch
                             {
                                 viewModel.SelectedCardImage = null;

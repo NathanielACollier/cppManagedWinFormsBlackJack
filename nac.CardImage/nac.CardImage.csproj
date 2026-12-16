@@ -11,6 +11,7 @@
 
 	<ItemGroup>
 		<EmbeddedResource Include="cards\**\*.bmp" Exclude="cards\**\Thumbs.db" />
+		<EmbeddedResource Include="cards\**\*.svg" Exclude="cards\**\Thumbs.db" />
 	</ItemGroup>
 
 </Project>
