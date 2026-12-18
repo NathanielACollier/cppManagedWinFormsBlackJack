@@ -9,6 +9,10 @@
     <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Svg.Skia" Version="5.2.5" />
+  </ItemGroup>
+
 	<ItemGroup>
 		<EmbeddedResource Include="cards\**\*.bmp" Exclude="cards\**\Thumbs.db" />
 		<EmbeddedResource Include="cards\**\*.svg" Exclude="cards\**\Thumbs.db" />

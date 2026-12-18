@@ -15,4 +15,10 @@ public class CardViewModel : ViewModelBase
         get => GetValue(() => SelectedCardImage);
         set => SetValue(() => SelectedCardImage, value);
     }
+
+    public bool UseSvg
+    {
+        get => GetValue(() => UseSvg);
+        set => SetValue(() => UseSvg, value);
+    }
 }
