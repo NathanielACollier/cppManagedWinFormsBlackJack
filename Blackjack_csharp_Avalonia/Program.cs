@@ -1,19 +1,4 @@
-using Avalonia;
-using BlackjackGame;
 
-class Program
-{
-    [STAThread]
-    static void Main(string[] args)
-    {
-        BuildAvaloniaApp()
-            .StartWithClassicDesktopLifetime(args);
-    }
 
-    static AppBuilder BuildAvaloniaApp()
-        => AppBuilder
-            .Configure<App>()
-            .UsePlatformDetect()
-            .WithInterFont()
-            .LogToTrace();
-}
+Console.WriteLine("Hello, World!");
+
