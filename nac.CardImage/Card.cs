@@ -44,7 +44,7 @@ public static class Card
         return cardFiles;
     }
 
-    public static IReadOnlyList<string> GetSlotNames()
+    public static string[] GetSlotNames()
     {
         var names = new string[SlotCount];
 

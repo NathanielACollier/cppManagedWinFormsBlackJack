@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- netstandard2.0 so the legacy C++/CLI project (.NET Framework 4.8, Win32) can
+         reference it; the net8.0-windows consumers (WinForms app, Tests) consume it fine. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
 	  <LangVersion>latestmajor</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- System.Drawing types are not in the netstandard2.0 BCL. PrivateAssets="all"
+         keeps this from flowing to net8.0 consumers, which get System.Drawing.Common
+         from the Windows Desktop shared framework instead. -->
+    <PackageReference Include="System.Drawing.Common" Version="4.7.0" PrivateAssets="all" />
     <PackageReference Include="Svg.Skia" Version="5.2.5" />
   </ItemGroup>
 

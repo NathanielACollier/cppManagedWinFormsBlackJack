@@ -207,7 +207,7 @@ protected:
 	 int x = pc->get_num_cards();
 
 	 if( x == 1 ) return;
-	 array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+	 cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
      if( x >= 2 )
 		 card1->Image = cardlist->Images[ slotNames[ pc->get_cardindex(0) ] ];
      if( x >= 3 )
@@ -252,7 +252,7 @@ protected:
 	void display_bonus()
 	{
 	 int pscore = pc->tscore();
-	 array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+	 cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
      // 4 levels of bonus cards
 	 if( pscore >= 15 )
 	 {
@@ -438,7 +438,7 @@ protected:
         cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
 		buffer->str(""); // clears out the buffer
 		card cur_card = pc->get_currentcard(); // gets the card that was drawn when hit was pressed
-		array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+		cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
         card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ]; // uses the cardlist image list and the index of the
 			                                                                         // current card to display the card drawn
 		display_cards();
@@ -1038,7 +1038,7 @@ protected:
 			imageList->ImageSize = System::Drawing::Size(71, 96); // Adjust size as needed
 			imageList->TransparentColor = System::Drawing::Color::Transparent;
 
-			array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+			cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
 
 			for (int i = 0; i < slotNames->Length; i++)
 			{
@@ -1165,7 +1165,7 @@ protected:
               cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
 			  buffer->str(""); // clears out the buffer
           card cur_card = pc->get_currentcard();  // gets the card object for the current card
-          array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
+          cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
           card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ];  // draws the current card
 		  display_bonus();
 		 }

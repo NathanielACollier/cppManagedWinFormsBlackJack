@@ -102,11 +102,19 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Data" />
   </ItemGroup>
+  <!-- nac.CardImage is built separately for netstandard2.0 by build_run_managed_cpp.ps1.
+       A .NET Framework 4.8 project cannot reference a net8.0 project, and NuGet package
+       dependencies do not flow into vcxproj builds, so reference the built DLLs directly.
+       System.Drawing.Common here is the net461 type-forwarding facade: it makes the
+       C++/CLI compiler (and the runtime) bind System.Drawing types to the framework's
+       System.Drawing.dll instead of the package's netstandard2.0 implementation. -->
   <ItemGroup>
-    <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj">
-      <Project>{2d77a8ae-0762-46a5-9bd2-b1d5fcb04fe0}</Project>
-      <Name>nac.CardImage</Name>
-    </ProjectReference>
+    <Reference Include="nac.CardImage">
+      <HintPath>..\nac.CardImage\bin\Debug\netstandard2.0\nac.CardImage.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing.Common">
+      <HintPath>..\nac.CardImage\bin\Debug\netstandard2.0\System.Drawing.Common.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <!-- load icon file-->
   <ItemGroup>
