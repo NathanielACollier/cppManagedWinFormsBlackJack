@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
@@ -78,6 +79,7 @@ namespace blackjack
             this.last_change.Text = "Last Change: " + BJ_LASTCHANGE;
 
             // card5
+            this.card5.Image = nac.CardImage.Card.GetImage("joker_two");
             this.card5.Location = new System.Drawing.Point(392, 120);
             this.card5.Name = "card5";
             this.card5.Size = new System.Drawing.Size(71, 96);
@@ -85,6 +87,7 @@ namespace blackjack
             this.card5.TabStop = false;
 
             // pictureBox1
+            this.pictureBox1.Image = nac.CardImage.Card.GetImage("joker_one");
             this.pictureBox1.Location = new System.Drawing.Point(48, 120);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(71, 96);
@@ -94,9 +97,9 @@ namespace blackjack
             // label4
             this.label4.Location = new System.Drawing.Point(136, 232);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(240, 23);
+            this.label4.Size = new System.Drawing.Size(240, 40);
             this.label4.TabIndex = 5;
-            this.label4.Text = "C# WinForms version created 2026";
+            this.label4.Text = "Standard Card Images obtained from cards.dll bonus cards, jokers and the back of the cards created using thegimp";
 
             // AboutBox
             this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);
@@ -111,6 +114,9 @@ namespace blackjack
             this.Controls.Add(this.label1);
             this.Controls.Add(this.version_label);
             this.Controls.Add(this.aboutbox_ok);
+            this.Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "blackjack.ico"));
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.Name = "AboutBox";
             this.Text = "About BlackJack";
             ((System.ComponentModel.ISupportInitialize)(this.card5)).EndInit();

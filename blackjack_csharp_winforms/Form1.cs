@@ -264,7 +264,7 @@ namespace blackjack
             // hit_button
             this.hit_button.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.hit_button.Font = new System.Drawing.Font("Arial Black", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hit_button.Location = new System.Drawing.Point(296, 376);
+            this.hit_button.Location = new System.Drawing.Point(296, 400);
             this.hit_button.Name = "hit_button";
             this.hit_button.Size = new System.Drawing.Size(104, 40);
             this.hit_button.TabIndex = 12;
@@ -274,7 +274,7 @@ namespace blackjack
             // stay_button
             this.stay_button.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.stay_button.Font = new System.Drawing.Font("Arial Black", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stay_button.Location = new System.Drawing.Point(416, 376);
+            this.stay_button.Location = new System.Drawing.Point(416, 400);
             this.stay_button.Name = "stay_button";
             this.stay_button.Size = new System.Drawing.Size(104, 40);
             this.stay_button.TabIndex = 13;
@@ -284,7 +284,7 @@ namespace blackjack
             // main_statusbar
             this.main_statusbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
                 this.statusLabel});
-            this.main_statusbar.Location = new System.Drawing.Point(0, 427);
+            this.main_statusbar.Location = new System.Drawing.Point(0, 451);
             this.main_statusbar.Name = "main_statusbar";
             this.main_statusbar.Size = new System.Drawing.Size(728, 22);
             this.main_statusbar.TabIndex = 14;
@@ -296,91 +296,91 @@ namespace blackjack
             this.statusLabel.Text = "";
 
             // card_drawn
-            this.card_drawn.Location = new System.Drawing.Point(16, 160);
+            this.card_drawn.Location = new System.Drawing.Point(16, 184);
             this.card_drawn.Name = "card_drawn";
             this.card_drawn.Size = new System.Drawing.Size(71, 96);
             this.card_drawn.TabIndex = 15;
             this.card_drawn.TabStop = false;
 
             // card1
-            this.card1.Location = new System.Drawing.Point(96, 160);
+            this.card1.Location = new System.Drawing.Point(96, 184);
             this.card1.Name = "card1";
             this.card1.Size = new System.Drawing.Size(71, 96);
             this.card1.TabIndex = 26;
             this.card1.TabStop = false;
 
             // card2
-            this.card2.Location = new System.Drawing.Point(176, 160);
+            this.card2.Location = new System.Drawing.Point(176, 184);
             this.card2.Name = "card2";
             this.card2.Size = new System.Drawing.Size(71, 96);
             this.card2.TabIndex = 17;
             this.card2.TabStop = false;
 
             // card3
-            this.card3.Location = new System.Drawing.Point(256, 160);
+            this.card3.Location = new System.Drawing.Point(256, 184);
             this.card3.Name = "card3";
             this.card3.Size = new System.Drawing.Size(71, 96);
             this.card3.TabIndex = 18;
             this.card3.TabStop = false;
 
             // card4
-            this.card4.Location = new System.Drawing.Point(336, 160);
+            this.card4.Location = new System.Drawing.Point(336, 184);
             this.card4.Name = "card4";
             this.card4.Size = new System.Drawing.Size(71, 96);
             this.card4.TabIndex = 21;
             this.card4.TabStop = false;
 
             // card5
-            this.card5.Location = new System.Drawing.Point(416, 160);
+            this.card5.Location = new System.Drawing.Point(416, 184);
             this.card5.Name = "card5";
             this.card5.Size = new System.Drawing.Size(71, 96);
             this.card5.TabIndex = 22;
             this.card5.TabStop = false;
 
             // card6
-            this.card6.Location = new System.Drawing.Point(16, 264);
+            this.card6.Location = new System.Drawing.Point(16, 288);
             this.card6.Name = "card6";
             this.card6.Size = new System.Drawing.Size(71, 96);
             this.card6.TabIndex = 20;
             this.card6.TabStop = false;
 
             // card7
-            this.card7.Location = new System.Drawing.Point(96, 264);
+            this.card7.Location = new System.Drawing.Point(96, 288);
             this.card7.Name = "card7";
             this.card7.Size = new System.Drawing.Size(71, 96);
             this.card7.TabIndex = 19;
             this.card7.TabStop = false;
 
             // card8
-            this.card8.Location = new System.Drawing.Point(176, 264);
+            this.card8.Location = new System.Drawing.Point(176, 288);
             this.card8.Name = "card8";
             this.card8.Size = new System.Drawing.Size(71, 96);
             this.card8.TabIndex = 23;
             this.card8.TabStop = false;
 
             // card9
-            this.card9.Location = new System.Drawing.Point(256, 264);
+            this.card9.Location = new System.Drawing.Point(256, 288);
             this.card9.Name = "card9";
             this.card9.Size = new System.Drawing.Size(71, 96);
             this.card9.TabIndex = 24;
             this.card9.TabStop = false;
 
             // card10
-            this.card10.Location = new System.Drawing.Point(336, 264);
+            this.card10.Location = new System.Drawing.Point(336, 288);
             this.card10.Name = "card10";
             this.card10.Size = new System.Drawing.Size(71, 96);
             this.card10.TabIndex = 25;
             this.card10.TabStop = false;
 
             // card11
-            this.card11.Location = new System.Drawing.Point(416, 264);
+            this.card11.Location = new System.Drawing.Point(416, 288);
             this.card11.Name = "card11";
             this.card11.Size = new System.Drawing.Size(71, 96);
             this.card11.TabIndex = 31;
             this.card11.TabStop = false;
 
             // bonus_card1
-            this.bonus_card1.Location = new System.Drawing.Point(560, 160);
+            this.bonus_card1.Location = new System.Drawing.Point(560, 184);
             this.bonus_card1.Name = "bonus_card1";
             this.bonus_card1.Size = new System.Drawing.Size(71, 96);
             this.bonus_card1.TabIndex = 27;
@@ -388,7 +388,7 @@ namespace blackjack
             this.bonus_card1.Click += new System.EventHandler(this.bonus_card1_Click);
 
             // bonus_card2
-            this.bonus_card2.Location = new System.Drawing.Point(640, 160);
+            this.bonus_card2.Location = new System.Drawing.Point(640, 184);
             this.bonus_card2.Name = "bonus_card2";
             this.bonus_card2.Size = new System.Drawing.Size(71, 96);
             this.bonus_card2.TabIndex = 29;
@@ -396,7 +396,7 @@ namespace blackjack
             this.bonus_card2.Click += new System.EventHandler(this.bonus_card2_Click);
 
             // bonus_card3
-            this.bonus_card3.Location = new System.Drawing.Point(560, 264);
+            this.bonus_card3.Location = new System.Drawing.Point(560, 288);
             this.bonus_card3.Name = "bonus_card3";
             this.bonus_card3.Size = new System.Drawing.Size(71, 96);
             this.bonus_card3.TabIndex = 28;
@@ -404,7 +404,7 @@ namespace blackjack
             this.bonus_card3.Click += new System.EventHandler(this.bonus_card3_Click);
 
             // bonus_card4
-            this.bonus_card4.Location = new System.Drawing.Point(640, 264);
+            this.bonus_card4.Location = new System.Drawing.Point(640, 288);
             this.bonus_card4.Name = "bonus_card4";
             this.bonus_card4.Size = new System.Drawing.Size(71, 96);
             this.bonus_card4.TabIndex = 30;
@@ -415,7 +415,7 @@ namespace blackjack
             this.CardCountLabel.BackColor = System.Drawing.Color.ForestGreen;
             this.CardCountLabel.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.CardCountLabel.Font = new System.Drawing.Font("Arial Black", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CardCountLabel.Location = new System.Drawing.Point(16, 120);
+            this.CardCountLabel.Location = new System.Drawing.Point(16, 144);
             this.CardCountLabel.Name = "CardCountLabel";
             this.CardCountLabel.Size = new System.Drawing.Size(96, 24);
             this.CardCountLabel.TabIndex = 3;
@@ -425,7 +425,7 @@ namespace blackjack
             this.cardcount_textbox.AutoSize = true;
             this.cardcount_textbox.BackColor = System.Drawing.Color.Transparent;
             this.cardcount_textbox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.cardcount_textbox.Location = new System.Drawing.Point(120, 120);
+            this.cardcount_textbox.Location = new System.Drawing.Point(120, 144);
             this.cardcount_textbox.Name = "cardcount_textbox";
             this.cardcount_textbox.Size = new System.Drawing.Size(116, 28);
             this.cardcount_textbox.TabIndex = 2;
@@ -453,7 +453,7 @@ namespace blackjack
             // label1
             this.label1.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.label1.Font = new System.Drawing.Font("Arial Black", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(557, 376);
+            this.label1.Location = new System.Drawing.Point(557, 400);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(72, 32);
             this.label1.TabIndex = 34;
@@ -463,7 +463,7 @@ namespace blackjack
             this.number_games_textbox.AutoSize = true;
             this.number_games_textbox.BackColor = System.Drawing.Color.Transparent;
             this.number_games_textbox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.number_games_textbox.Location = new System.Drawing.Point(616, 380);
+            this.number_games_textbox.Location = new System.Drawing.Point(616, 404);
             this.number_games_textbox.Name = "number_games_textbox";
             this.number_games_textbox.Size = new System.Drawing.Size(100, 28);
             this.number_games_textbox.TabIndex = 35;
@@ -472,7 +472,7 @@ namespace blackjack
             // Form1
             this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);
             this.BackColor = System.Drawing.Color.ForestGreen;
-            this.ClientSize = new System.Drawing.Size(728, 449);
+            this.ClientSize = new System.Drawing.Size(728, 473);
             this.Controls.Add(this.MainMenuStrip);
             this.Controls.Add(this.number_games_textbox);
             this.Controls.Add(this.label1);
@@ -508,6 +508,7 @@ namespace blackjack
             this.Controls.Add(this.CardCountLabel);
             this.Controls.Add(this.cardcount_textbox);
             this.Controls.Add(this.handTextbox);
+            this.Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "blackjack.ico"));
             this.Name = "Form1";
             this.Text = "Blackjack";
             this.Load += new System.EventHandler(this.Form1_Load);

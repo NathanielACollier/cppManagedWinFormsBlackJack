@@ -11,4 +11,15 @@
     <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- App/form icon (copied from Blackjack_managed_cpp) -->
+    <None Update="blackjack.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ApplicationIcon>blackjack.ico</ApplicationIcon>
+  </PropertyGroup>
+
 </Project>
