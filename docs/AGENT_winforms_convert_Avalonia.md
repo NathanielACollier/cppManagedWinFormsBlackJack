@@ -9,7 +9,7 @@ horizontal/vertical relative containers, so cards and labels flow and pack autom
 `Blackjack_managed_cpp\Form1.h`). Both show the same window: a `Game`/`Help` menu, a stats
 block (scores/wins), a card-count row, the card-drawn box, the player's hand of card
 images, up to four clickable bonus cards, `Hit`/`Stay` buttons, a hand-text list, and a
-status line — all on a forest-green background.
+status line (bold red on black since 2026-12-22) — all on a forest-green background.
 
 **Architecture (changed 2026-12-22):** the game no longer lives inside either UI. The
 shared code was extracted into two new projects — `nac.CardGame` (generic card types) and
@@ -30,6 +30,7 @@ them; the Avalonia app references the same engine (no file copies).
 | Port the `Form1.cs` game flow into a UI-independent `BlackjackGame` engine | **Done** — behavioral harness: **39/39 checks pass** across repeated random runs (hit/stay/undo-both-branches/bonus/save-load/menu-new-game); see §6 |
 | Rewire `blackjack_csharp_winforms` to consume the shared projects | **Done** — `Form1.cs`/`HighScoreForm.cs` are thin shells; local `Card.cs`/`Player.cs`/`HighScoreEntry.cs` deleted; rebuild: 0 errors, warning profile identical to the original baseline |
 | Compile-verify the new Avalonia shell against the engine | **Done** — throwaway harness (`avalonia_shell_check`) with the exact §2 Step 4 code + engine reference: **0 errors** |
+| High-visibility status bar (black background, bold red text) | **Done (2026-12-22)** — C# `Form1.cs`: `StatusStrip` + styled `ToolStripStatusLabel`; C++ `Form1.h`: legacy `StatusBar` (whose `BackColor` setter is a no-op on .NET FX) swapped for `StatusStrip` + `ToolStripStatusLabel`. Avalonia equivalent: §2 Step 4 |
 | Implement the UI in the repo project | **Not started** — this document is the plan; all code below is compile-verified |
 
 ---
@@ -232,7 +233,8 @@ namespace BlackjackAvalonia;
  *   - The hand is ONE flowing horizontal row of Image controls. Slots that have
  *     not been dealt yet are hidden through model-driven visibility
  *     (Style.isVisibleModelName), so dealt cards pack together from the left.
- *   - The WinForms StatusStrip becomes a bound TextBlock at the bottom.
+ *   - The WinForms StatusStrip becomes a bound TextBlock at the bottom,
+ *     styled bold red on black.
  *
  * NOTE: nac.CardImage.Card is referenced fully-qualified everywhere so the
  * unqualified name `Card` keeps resolving to the nac.CardGame.Card struct
@@ -390,8 +392,16 @@ internal sealed class BlackjackForm
                 isReadOnly: true,
                 style: new Style { height = 90 });
 
-            // Status line - the WinForms StatusStrip label.
-            main.TextFor("status_text");
+            // Status line - the WinForms StatusStrip label, styled bold red
+            // on black (both WinForms apps got this styling 2026-12-22 so
+            // status messages are easy to spot).
+            main.TextFor("status_text",
+                style: new Style
+                {
+                    foregroundColor = Avalonia.Media.Colors.Red,
+                    backgroundColor = Avalonia.Media.Colors.Black,
+                    fontWeight = Avalonia.Media.FontWeight.Bold,
+                });
         });
 
         // 4. Forest-green table background, like the WinForms form.
@@ -614,7 +624,7 @@ the WinForms app).
 | `card_drawn` `PictureBox` | `form.Image("card_drawn", …)` | initialized to `Card.BackSlotName` PNG |
 | `bonus_card1..4` `PictureBox` + `Click` | `form.Button(populateButtonContent: c => c.Image("bonus_N"), onClick: …)` | button content binds through the parent model; visibility via `Style.isVisibleModelName` |
 | `hit_button` / `stay_button` | `form.Button("Hit"/"Stay", onClick: …)` | `Style { width, height, fontSize }` |
-| `StatusStrip` + `ToolStripStatusLabel` | `form.TextFor("status_text")` at the bottom of the stack | Avalonia has no StatusStrip; a bound `TextBlock` is the equivalent |
+| `StatusStrip` + `ToolStripStatusLabel` (black bg, bold red text) | `form.TextFor("status_text", style: new Style { foregroundColor, backgroundColor, fontWeight })` at the bottom of the stack | Avalonia has no StatusStrip; a bound `TextBlock` is the equivalent |
 | `ImageList` of 65 preloaded `Image`s | `Dictionary<string, byte[]>` PNG cache + per-slot model fields | lazy: a slot is rendered the first time it is needed |
 | `MessageBox.Show(Yes/No)` on Exit | `form.DisplayChildForm(…, isDialog: true)` with Yes/No buttons | modal child window |
 | `AboutBox` form | `form.DisplayChildForm(…, useIsolatedModelForThisChildForm: true)` | |
@@ -732,6 +742,6 @@ would overflow the row (a `WrapPanel` via `_Extend_` would be the fallback).
 5. [ ] `dotnet build` → expect 0 errors.
 6. [ ] `dotnet run` → verify: menu works, card back shows at start, Hit deals cards
         that pack left, Stay ends the hand, bonus cards appear at 15/30/45/60 and are
-        clickable, stats update, High Score + About + Exit-confirmation dialogs open,
-        window background is forest green.
+        clickable, stats update, status line is bold red on black, High Score + About
+        + Exit-confirmation dialogs open, window background is forest green.
 7. [ ] Tune `Display(height, width)` and row widths after first visual run.
