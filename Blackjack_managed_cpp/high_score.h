@@ -14,26 +14,9 @@ using namespace System::Windows::Forms;
 using namespace System::Data;
 using namespace System::Drawing;
 
-#include <string>
-#include <fstream>
-#include <list>
-#include <sstream>  // buffer needs this file "String Stream STL Class"
-using namespace std;
-
-#define SAVE_GAME_FILE "save_game.txt"
-
-struct high_score_entry
-{
- string date;
- string player_name; // player name
- int player_score; // player score
- int computer_score; // computer score
- int player_win;
- int computer_win;
- int none_win;
- int number_of_games;
-
-};
+// The high-score list is loaded by the shared nac.CardGame.Blackjack engine
+// (BlackjackGame::LoadHighScoreEntries), so this form no longer parses the
+// save file itself and no longer needs the STL stream includes.
 
 namespace blackjack
 {
@@ -46,73 +29,48 @@ namespace blackjack
 		high_score(void)
 		{
 			InitializeComponent();
-			save_game_list = new list< high_score_entry >;
-			temp_game_save = new high_score_entry;
-			buffer = new ostringstream;
+			saveGameList = gcnew System::Collections::Generic::List<nac::CardGame::Blackjack::HighScoreEntry^>();
 		}
 
-	list< high_score_entry >* save_game_list;
-	high_score_entry* temp_game_save;
-	ostringstream* buffer;
+	// The shared engine's high-score records, loaded from save_game.txt.
+	System::Collections::Generic::List<nac::CardGame::Blackjack::HighScoreEntry^>^ saveGameList;
 
 	private: System::Windows::Forms::Label^  high_score_table;
 
-
-    
-    void write_score_table()
+	// Writes the score table to the screen. Same layout as the C# WinForms
+	// and Avalonia high-score forms: " date name pscore cscore" followed by
+	// two blank lines, per record.
+	void write_score_table()
 	{
-	  buffer->str("");
-	 
-	 list< high_score_entry >::iterator current = save_game_list->begin();
-	 list< high_score_entry >::iterator end = save_game_list->end();
-
-	 for(  ; current != end; ++current )
-	 {
-       *buffer<< " " << current->date << " " << current->player_name << " " << current->player_score << " " << current->computer_score << "\n\n\n";
-	 
-	 }
-    string temp = buffer->str();
-	high_score_table->Text = gcnew System::String(temp.c_str());
-	 buffer->str("");      
+		System::Text::StringBuilder^ buffer = gcnew System::Text::StringBuilder();
+		for (int i = 0; i < saveGameList->Count; i++)
+		{
+			nac::CardGame::Blackjack::HighScoreEntry^ entry = saveGameList[i];
+			buffer->Append( L" " );
+			buffer->Append( entry->Date );
+			buffer->Append( L" " );
+			buffer->Append( entry->PlayerName );
+			buffer->Append( L" " );
+			buffer->Append( entry->PlayerScore );
+			buffer->Append( L" " );
+			buffer->Append( entry->ComputerScore );
+			buffer->Append( L"\n\n\n" );
+		}
+		high_score_table->Text = buffer->ToString();
 	}
-			 
-	
+
+	// Loads the saved games via the shared engine and writes the score table.
 	void load_save_game()
 	{
-      ifstream fin;
-	  string temp;
-	  fin.open( SAVE_GAME_FILE );
-	  if( !fin )
-	  {
-	   // do something if the file did not open
-	  }
-
-	  string temp2;
-
-      
-	  while( getline( fin, temp_game_save->date ) )
-	  {      		  
-	   getline( fin,temp_game_save->player_name );	   
-	   fin>>temp_game_save->player_score;
-	   fin>>temp_game_save->computer_score;
-	   fin>>temp_game_save->player_win;
-	   fin>>temp_game_save->computer_win;
-	   fin>>temp_game_save->none_win;
-       getline( fin, temp2 ); // fixs problem with reading the data from the file
-	   save_game_list->push_back( *temp_game_save );
-	  }
-
-	  write_score_table(); // write the score table to the screen
+		saveGameList = nac::CardGame::Blackjack::BlackjackGame::LoadHighScoreEntries();
+		write_score_table(); // write the score table to the screen
 	}
-        
+
     protected: 
 		// Moved cleanup to destructor
 		~high_score()
 		{
 			if (components) delete components;
-			if (save_game_list) delete save_game_list;
-			if (temp_game_save) delete temp_game_save;
-			if (buffer) delete buffer;
 		}
     private: System::Windows::Forms::Label^  label1;
 	private: System::Windows::Forms::Label^  label2;

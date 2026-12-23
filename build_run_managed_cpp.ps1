@@ -77,6 +77,18 @@ if (-not (Test-Path $facadeSrc)) {
 Copy-Item $facadeSrc (Join-Path $cardBin 'System.Drawing.Common.dll') -Force
 
 # ---------------------------------------------------------------------------
+# 2b. Build the shared game libraries (netstandard2.0). These hold the card
+#     types and the blackjack rules engine that the C++/CLI UI now consumes,
+#     so its game logic is just calls into them. They have no external
+#     dependencies (pure BCL), so there is nothing extra to stage here.
+# ---------------------------------------------------------------------------
+Write-Step 'Building nac.CardGame + nac.CardGame.Blackjack (netstandard2.0)'
+dotnet build (Join-Path $repo 'nac.CardGame\nac.CardGame.csproj') -c Debug -v m --nologo
+if ($LASTEXITCODE -ne 0) { throw 'nac.CardGame build failed.' }
+dotnet build (Join-Path $repo 'nac.CardGame.Blackjack\nac.CardGame.Blackjack.csproj') -c Debug -v m --nologo
+if ($LASTEXITCODE -ne 0) { throw 'nac.CardGame.Blackjack build failed.' }
+
+# ---------------------------------------------------------------------------
 # 3. Build the C++/CLI project (Debug|Win32)
 # ---------------------------------------------------------------------------
 Write-Step 'Building Blackjack_managed_cpp (Debug|Win32)'
@@ -145,6 +157,13 @@ foreach ($dep in $managed) {
     }
     Copy-Dependency -PackageId $dep.Id -Version $dep.Ver -RelativePath $dep.Rel -Destination (Join-Path $outDir "$($dep.Id).dll")
 }
+
+# Shared game libraries (built netstandard2.0 class libs, not NuGet packages).
+# The C++/CLI UI calls into these for all card/game logic.
+Copy-Item (Join-Path $repo 'nac.CardGame\bin\Debug\netstandard2.0\nac.CardGame.dll') $outDir -Force
+Write-Host '  nac.CardGame.dll'
+Copy-Item (Join-Path $repo 'nac.CardGame.Blackjack\bin\Debug\netstandard2.0\nac.CardGame.Blackjack.dll') $outDir -Force
+Write-Host '  nac.CardGame.Blackjack.dll'
 
 # win-x86 natives (the C++ app is a 32-bit process)
 Copy-Dependency -PackageId 'SkiaSharp.NativeAssets.Win32'      -Version '4.151.1' -RelativePath 'runtimes\win-x86\native\libSkiaSharp.dll'     -Destination (Join-Path $outDir 'libSkiaSharp.dll')

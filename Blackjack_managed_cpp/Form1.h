@@ -1,5 +1,4 @@
 #pragma once
-#include "Player.h" // this class also is used by this class
 #include "about_box.h" // needed for this class to access the about_box class
 #include "high_score.h" // class needed so that it can be accessed here
 
@@ -37,34 +36,22 @@ namespace blackjack
 	public:
 		Form1(void) // constructor (where members are initialized)
 		{
-			sdeck = new card [DECKL];
-			pc = new Player(false);
-			computer = new Player(true);
-			buffer = new ostringstream;
-			new_game_flag = false;
-			bv = new int [4];
-			current_game = new high_score_entry;
+			// The shared engine (nac.CardGame.Blackjack) holds all game state
+			// and shuffles the deck in its constructor, so this UI never
+			// touches deck plumbing itself.
+			game = gcnew nac::CardGame::Blackjack::BlackjackGame();
 			InitializeComponent();
 		}
 
        ~Form1(void) // Destructor (where memory is released)
 		{
-		 delete sdeck;
-		 delete pc;
-		 delete computer;
-		 delete buffer;
 		 if (components) delete components;
 		}
-	card * sdeck;
-	ostringstream* buffer;  // output string stream - very usefull stl class
-    high_score_entry* current_game;
-	int *bv;
 
-    
-	Player * pc;
-	Player * computer;
-	
-	bool new_game_flag;
+	// The shared blackjack engine. Every game action is a call into it and
+	// RenderFromGame() pushes its state to the controls - the same thin-shell
+	// pattern as the C# WinForms and Avalonia ports.
+	nac::CardGame::Blackjack::BlackjackGame^ game;
 
     private: System::Windows::Forms::MainMenu^  MainMenu;
 	private: System::Windows::Forms::MenuItem^  NewGame_item;
@@ -125,362 +112,64 @@ protected:
 	private: System::Windows::Forms::Button^  stay_button;
 	private: System::ComponentModel::IContainer^  components;
 	
-   /*
-    char_change
-	receives a char and changes it to
-	a symbol using a code
-	Only used in the console based version of this program
-	This function is mostly hear for historical reasons
-   */
-    char char_change( char x )
-	{ 
-	 switch( x ) {
-		  case 'H': return (char)259; break;
-		  case 'D': return (char)260; break;
-		  case 'C': return (char)261; break;
-		  case 'S': return (char)262; break;
-		  case 'O': return (char)257; break;
-		  case 'T': return (char)258; break;
-		  }
-	 return x;
-	}
-    
-	/*
-    write_save_game
-	It is assumed that the data for the current game is allready 
-	written to the current_game structure
-	if those conditions are true
-	then it will write out what you want to the output file
-	*/
-	void write_save_game()
+	// Pushes the ENTIRE engine state into the controls. Called once at Load
+	// (the initial screen) and after every game action, so the UI is a pure
+	// function of the engine state.
+	void RenderFromGame()
 	{
-      ofstream fout;
+		// Stats block.
+		playerscore_textbox->Text = game->PlayerScore.ToString();
+		playerwin_textbox->Text = game->PlayerWins.ToString();
+		computerscore_textbox->Text = game->ComputerScore.ToString();
+		computerwin_textbox->Text = game->ComputerWins.ToString();
+		nonewins_textbox->Text = game->NoneWins.ToString();
+		number_games_textbox->Text = game->NumberGames.ToString();
+		cardcount_textbox->Text = game->CardCount.ToString();
 
-	  
-	  fout.open( SAVE_GAME_FILE, ios::app );
-	  if( !fout )
-	  {
-        // The file should open but if it doesn't
-		  // usualy some kind of hardware problem do something here
-	  }
-      
-	  fout<< current_game->date << "\n"
-		  << current_game->player_name << "\n"
-		  << current_game->player_score << " "
-		  << current_game->computer_score << " "
-		  << current_game->player_win << " "
-		  << current_game->computer_win << " "
-		  << current_game->none_win << "\n";
+		// Status bar + hand list.
+		main_statusbar->Text = game->StatusMessage;
+		hand_textbox->Text = game->HandText;
 
-	  fout.close();
-	}
-
-    
-	/*
-    save_game
-    This function is called so that the current game information will be 
-	saved into the "saved game file"    "saved_games.txt" AKA SAVE_GAME_FILE
-	*/
-	void save_game()
-	{  
-      current_game->computer_score = computer->tscore();
-	  current_game->computer_win = computer->get_gameswon();
-	  current_game->date = "Day, Month 00, 0000";
-	  current_game->none_win = pc->get_drawcount();
-	  current_game->player_name = "Player Name";
-	  current_game->player_score = pc->tscore();
-	  current_game->player_win = pc->get_gameswon();
-
-	  /* now that we have this information we need to save it to a file so
-	     that it can be used latter when this program is ran again */
-	  write_save_game();
-	}
-    
-	/*
-    display_cards
-	An easy way to understand why this function was written like this is to think of each
-	picture box as an on off switch either it has a picture or it doesn't
-	this box checks for each condition and "turns on" the picture box that meets the condition
-	*/
-	void display_cards()
-	{
-	 int x = pc->get_num_cards();
-
-	 if( x == 1 ) return;
-	 cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
-     if( x >= 2 )
-		 card1->Image = cardlist->Images[ slotNames[ pc->get_cardindex(0) ] ];
-     if( x >= 3 )
-		 card2->Image = cardlist->Images[ slotNames[ pc->get_cardindex(1) ] ];
-     if( x >= 4 )
-		 card3->Image = cardlist->Images[ slotNames[ pc->get_cardindex(2) ] ];
-     if( x >= 5 )
-		 card4->Image = cardlist->Images[ slotNames[ pc->get_cardindex(3) ] ];
-     if( x >= 6 )
-		 card5->Image = cardlist->Images[ slotNames[ pc->get_cardindex(4) ] ];
-     if( x >= 7 )
-		 card6->Image = cardlist->Images[ slotNames[ pc->get_cardindex(5) ] ];
-     if( x >= 8 )
-		 card7->Image = cardlist->Images[ slotNames[ pc->get_cardindex(6) ] ];
-     if( x >= 9 )
-		 card8->Image = cardlist->Images[ slotNames[ pc->get_cardindex(7) ] ];
-     if( x >= 10)
-		 card9->Image = cardlist->Images[ slotNames[ pc->get_cardindex(8) ] ];
-     if( x >= 11)
-		 card10->Image = cardlist->Images[ slotNames[ pc->get_cardindex(9) ] ];
-     if( x >= 12)
-		 card11->Image = cardlist->Images[ slotNames[ pc->get_cardindex(10) ] ];
-
-	}
-    
-	/*
-    clear_cards
-	sets the card_drawn box to the default back_bj.bmp card
-	and all the other cards to NULL or empty
-	*/
-	void clear_cards()
-	{
-    card_drawn->Image = cardlist->Images[ gcnew String( nac::CardImage::Card::BackSlotName ) ];
-	card1->Image = nullptr;
-	 card2->Image = nullptr; card3->Image = nullptr; card4->Image = nullptr; card5->Image = nullptr;
-	card6->Image = nullptr; card7->Image = nullptr; card8->Image = nullptr; card9->Image = nullptr; card10->Image = nullptr;
-	card11->Image = nullptr;
-	bonus_card1->Hide(); bonus_card2->Hide(); bonus_card3->Hide(); bonus_card4->Hide();
-	bonus_card1->Image = nullptr; bonus_card2->Image = nullptr; bonus_card3->Image = nullptr; bonus_card4->Image = nullptr;
-	}
-
-	void display_bonus()
-	{
-	 int pscore = pc->tscore();
-	 cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
-     // 4 levels of bonus cards
-	 if( pscore >= 15 )
-	 {
-		 bonus_card1->Show();
-         bv[0] = RNUM( 55, 64 );
-         bonus_card1->Image = cardlist->Images[ slotNames[ bv[0] ] ];
-	 }
-	 if( pscore >= 30 )
-	 {
-		 bonus_card2->Show();
-             bv[1] = RNUM( 55, 64 );
-             bonus_card2->Image = cardlist->Images[ slotNames[ bv[1] ] ];
-	 }
-	 if( pscore >= 45 )
-	 {
-	     bonus_card3->Show();
-         bv[2] = RNUM( 55, 64 );
-         bonus_card3->Image = cardlist->Images[ slotNames[ bv[2] ] ];
-	 }
-	 if( pscore >= 60 )
-	 {
-         bonus_card4->Show();
-         bv[3] = RNUM( 55, 64 );
-         bonus_card4->Image = cardlist->Images[ slotNames[ bv[3] ] ];
-	 }
-	}
-
-	/*
-    Shuffle Function
-	Puts random "cards" from the struct constant deck (card.h) into
-	an array of cards called sdeck wich is a dynamicly allocated card array
-	*/
-	void shuffle()
-    {
-       int cur_card = 0;
-       int prev_card = 0;
- 
-       for( int i= rand() % ( 50 - 1 + 1 ) + 1;    i < 50;   ++i  )
-       {
-        for( int i=0; i < DECKL; ++i )
-        {
-         while( cur_card == prev_card )
-         { 
-	      cur_card = rand() % ( 0 - DECKL + 1 ) + 0; }
-          sdeck[i] = deck[cur_card];
-          /* The below line is only used in the console version of this program  */
-		 // sdeck[i].abv_name[1] = char_change( sdeck[i].abv_name[1] );
-          prev_card = cur_card;
-         }
-        }
-     }// end of shuffle function
-
-
-	int current_game_score( int id )
-	{
-      int score = 0;
-      switch( id )
-	  {
-	    case PC:
-	       score = (pc->get_gameswon() - computer->get_gameswon());
-		   if( score <= 0 )
-		   {  score = 21; }
-		   else
-		   {  score *= 21; }
-		break;
-		case COMPUTER:
-		   score = (computer->get_gameswon() - pc->get_gameswon());
-		   if( score <= 0 )
-		   {  score = 21; }
-		   else
-		   {  score *= 21; }
-		break;
-		default: 
-		  return 0;
-	    break;
-	  }
-	  return score;
-	}
-
-	// calc score function
-    void calc_score( int winner )
-    {
-	  int pcs = pc->tscore(),     // Player Current Score
-	      ccs = computer->tscore(), // Computer Current Score
-		  pcc = pc->count_cards(), // Player Card Count
-		  ccc = computer->count_cards(); // Computer Card Count
-
-      if( winner == 1 ) pc->tscore( pcs + current_game_score( PC ) ); // this function sets the total_score in pc to the new score
-      if( winner == 2 ) computer->tscore( ccs + current_game_score( COMPUTER ) );
-	  if( winner == 0 ) { pc->tscore( pcs - ( (pcc > 21 ) ? (21 - pcc) : 0 ) ) ; 
-    	                computer->tscore( ccs - ( (ccc > 21 ) ? (21 - ccc) : 0 )); } 
-    }// end of calc score function
-
-	/*
-	 update_stats
-     uses the buffer to put the different stats into strings
-	 then assigns the textboxes to those strings so that the stats will be displayed
-	*/
-	void update_stats(  )
-	{
-     string player_win,comp_win,none_win,player_score,comp_score,number_games;
-	 buffer->str("");
-	 *buffer << pc->get_gameswon();
-	 player_win = buffer->str();
-	 buffer->str("");
-	 *buffer << computer->get_gameswon();
-	 comp_win = buffer->str();
-	 buffer->str("");
-	 *buffer << pc->tscore();
-	 player_score = buffer->str();
-	 buffer->str("");
-	 *buffer << computer->tscore();
-	 comp_score = buffer->str();
-	 buffer->str("");
-	 *buffer << pc->get_drawcount();
-	 none_win = buffer->str();
-	 buffer->str("");
-	 *buffer << ( pc->get_gameswon() + computer->get_gameswon() + pc->get_drawcount() ); // player wins + computer wins + none wins = total number of games played
-     number_games = buffer->str();
-	 buffer->str("");
-     
-     playerscore_textbox->Text = gcnew System::String(player_score.c_str());
-	 playerwin_textbox->Text = gcnew System::String(player_win.c_str());   
-	 computerscore_textbox->Text = gcnew System::String(comp_score.c_str());
-	 computerwin_textbox->Text = gcnew System::String(comp_win.c_str());
-	 nonewins_textbox->Text = gcnew System::String(none_win.c_str());
-	 number_games_textbox->Text = gcnew System::String(number_games.c_str());
-	}// end of update_stats
-
-	void out_winner(int x)
-	{
-	  string temp;
-	  buffer->str(""); // clears out the buffer
-     switch( x )
-	 {
-	  case 1:  // player won
-	  *buffer << "Winner:           Player\n"
-	  		  << "Computers Cards:  " << computer->get_cardlist() << "\n"
-			  << "Computers Points: " << computer->count_cards() << "\n"
-			  << "Computers Score:  " << computer->tscore() << "\n"
-			  << "Computer Wins:    " << computer->get_gameswon() << "\n";
-	  break;
-	  case 2:  // computer won
-     *buffer << "Winner:           Computer\n"
-		     << "Computers Cards:  " << computer->get_cardlist() << "\n"
-			 << "Computers Points: " << computer->count_cards() << "\n"
-			 << "Computers Score:  " << computer->tscore() << "\n"
-			 << "Computer Wins:    " << computer->get_gameswon() << "\n";
-	  break;
-	  case 3: // no one won
-	 *buffer << "Winner:           None\n"
-		     << "Computers Cards:  " << computer->get_cardlist() << "\n"
-			 << "Computers Points: " << computer->count_cards() << "\n"
-			 << "Computers Score:  " << computer->tscore() << "\n"
-			 << "Computer Wins:    " << computer->get_gameswon() << "\n";
-	     
-	  break;
-      
-	 }
-     main_statusbar->Text = L" Press Hit to start new game ";
-	 temp = buffer->str();        // converts buffer into a string
-	 hand_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
-	 buffer->str(""); // clears out the buffer
-
-	}
-
-	void setup_newgame()
-	{
-	  pc->new_game();
-	  computer->new_game();
-      cardcount_textbox->Text = L"0";
-	  buffer->str(""); // clears out the buffer
-	   clear_cards();
-	}
-
-	void update_table()
-	{
-		string temp = pc->get_cardlist();  // puts all the abv_name card names into a string and returns it
-        hand_textbox->Text = gcnew System::String(temp.c_str());  // sets the string(const char*) to the hand_textbox
-		*buffer << pc->count_cards(); // ostringstream used to convert count_cards wich is the value
-			                               // of all the cards added up into a string
-		temp = buffer->str();        // converts buffer into a string
-        cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
-		buffer->str(""); // clears out the buffer
-		card cur_card = pc->get_currentcard(); // gets the card that was drawn when hit was pressed
 		cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
-        card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ]; // uses the cardlist image list and the index of the
-			                                                                         // current card to display the card drawn
-		display_cards();
+
+		// The most recently drawn card; null -> the card back.
+		Nullable<nac::CardGame::Card> drawn = game->DrawnCard;
+		if (drawn.HasValue)
+			card_drawn->Image = cardlist->Images[ slotNames[ drawn.Value.Index ] ];
+		else
+			card_drawn->Image = cardlist->Images[ gcnew String( nac::CardImage::Card::BackSlotName ) ];
+
+		// Hand row: card1..card11. Slots beyond the dealt cards are cleared.
+		System::Collections::Generic::IReadOnlyList<nac::CardGame::Card>^ hand = game->HandCards;
+		cli::array<System::Windows::Forms::PictureBox^>^ handSlots =
+			{ card1, card2, card3, card4, card5, card6, card7, card8, card9, card10, card11 };
+		for (int i = 0; i < 11; i++)
+		{
+			if (i < hand->Count)
+				handSlots[i]->Image = cardlist->Images[ slotNames[ hand[i].Index ] ];
+			else
+				handSlots[i]->Image = nullptr;
+		}
+
+		// Bonus row: a slot the engine is not offering is null.
+		System::Collections::Generic::IReadOnlyList<Nullable<nac::CardGame::Card>>^ bonuses = game->BonusCards;
+		cli::array<System::Windows::Forms::PictureBox^>^ bonusSlots =
+			{ bonus_card1, bonus_card2, bonus_card3, bonus_card4 };
+		for (int i = 0; i < 4; i++)
+		{
+			Nullable<nac::CardGame::Card> b = bonuses[i];
+			if (b.HasValue)
+			{
+				bonusSlots[i]->Show();
+				bonusSlots[i]->Image = cardlist->Images[ slotNames[ b.Value.Index ] ];
+			}
+			else
+			{
+				bonusSlots[i]->Hide();
+				bonusSlots[i]->Image = nullptr;
+			}
+		}
 	}
-
-	// calc_winner function
-	void calc_winner( )
-    {
-     int player_score = pc->count_cards();
-     int computer_score = computer->count_cards();
-     int winner(0);
-  
-      if( player_score <= 21 && computer_score <= 21 )
-      { if( player_score == 21 && computer_score == 21 ) winner = 0;
-       else if( player_score == 21 && computer_score < 21 ) winner = 1;
-       else if( player_score < 21 && computer_score == 21 ) winner = 2;
-       else if( player_score < 21 && computer_score < 21 ) {
-       	if( player_score > computer_score ) winner = 1;
-       	else if( player_score == computer_score ) winner = 0;
-       	else winner = 2; } 
-     } else { if( player_score > 21 && computer_score == 21 ) winner = 2;
-     	else if( player_score == 21 && computer_score > 21 ) winner = 1;
-     	else if( player_score < 21 && computer_score > 21 ) winner = 1;
-     	else if( player_score > 21 && computer_score < 21 ) winner = 2; 
-     	else winner = 0; }  
-
-
-	 if( winner == 1 ) pc->set_gameswon( pc->get_gameswon() + 1 );
-	 if( winner == 2 ) computer->set_gameswon( computer->get_gameswon() + 1 );
-	 if( winner == 0 ) pc->set_drawcount( pc->get_drawcount() + 1 );
-	 
-	 calc_score(  winner );
-	 update_stats();
-     
-	 switch ( winner ) { case 1: out_winner( 1 ); break;
-    	                case 2: out_winner( 2 ); break;
-   	                    case 0: out_winner( 3 ); break;  }
-
-	 new_game_flag = true;
-	 shuffle();
-   
-  } // end of calc_winner function
   
 	
 
@@ -1011,19 +700,9 @@ protected:
 
     private: System::Void Form1_Load(System::Object^  sender, System::EventArgs^  e)
 			 {
-				 // sets the Card Drawn image to back_bj.bmp
-              card_drawn->Image = cardlist->Images[ gcnew String( nac::CardImage::Card::BackSlotName ) ];
-				 // initilizes some textboxes on the main form to 0
-			  computerscore_textbox->Text = L"0";
-			  computerwin_textbox->Text = L"0";
-			  cardcount_textbox->Text = L"0";
-			  playerscore_textbox->Text = L"0";
-			  playerwin_textbox->Text = L"0";
-			  nonewins_textbox->Text = L"0";
-			  number_games_textbox->Text = L"0";
-			  hand_textbox->Text = L"";
-			  shuffle(); // the function shuffles the constant card array 'deck' from the card.h file
-						 // into a new card array called sdeck 'shuffled deck'
+				 // Render the engine's initial state (the engine constructor
+				 // already shuffled the deck).
+				 RenderFromGame();
 			 }
 
 
@@ -1066,155 +745,80 @@ protected:
            
 			 /*
               Function called when the user clicks on the button
-			  labeled hit on the main window of the program
+			  labeled hit on the main window of the program. All game logic
+			  lives in the shared engine; this handler just calls it and
+			  re-renders.
 			 */
     private: System::Void hit_button_Click(System::Object^  sender, System::EventArgs^  e)
 			 {
-			
-			  if( new_game_flag == true )
-			  {
-               setup_newgame();
-			   new_game_flag = false;
-			  
-			  }
-			  else
-			  { 
-			   // if the player has drawn over 11 cards they cannot draw anymore since 11*2 = 22 , obviously 22 is > 21 
-               if( pc->check_stay() == true ) { main_statusbar->Text = L"You cannot Draw anymore cards click stay"; return; }
-			  }
-              main_statusbar->Text = L""; // clears out status bar
-			  buffer->str(""); // clears out the buffer
-			  pc->deal(sdeck,1); // deals 1 card to the player
-			  update_table();
-			  display_bonus(); // bonus cards change everytime you hit
+			  game->Hit();
+			  RenderFromGame();
 			 }
 
-    // File - Exit menu item
-	  // called by clicking file then exit
+    // File - Exit menu item: confirm, then persist the match via the engine.
     private: System::Void menuItem3_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		   // pops up a message box       
-          System::Windows::Forms::DialogResult x = MessageBox::Show(L"Exit Blackjack ?", L"", MessageBoxButtons::YesNo);
-		   // if the user clicks no the while loop ends and the user can go on with the rest of the program
-
-		   // if the user clicks yes Close everything down.
-		   if( x == System::Windows::Forms::DialogResult::Yes)
-		   {
-               save_game(); // function that writes current game information to a file wich is then processed
-			                // one the program is ran again
-			                // high score table uses this file since the scores are listed in order starting with the highest
+           System::Windows::Forms::DialogResult x = MessageBox::Show(L"Exit Blackjack ?", L"", MessageBoxButtons::YesNo);
+           if( x == System::Windows::Forms::DialogResult::Yes)
+           {
+	           game->SaveGame();
 			   Application::Exit();
 		   }
 		 }
 
-		 // Stay_button_click
-		 /*
-	     called when the player clicks the stay button
-		 */
+    // Stay button: finish the hand, play the computer's turn, decide the winner.
     private: System::Void stay_button_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		  if( new_game_flag == true ) return; // a player has to begin a new game by clicking hit so we don't want this function ran if hit hasn't been clicked yet
-		  pc->set_stay(true); // sets players stay value to true
-		                     // doesn't mean anything at this time
-		  // computers turn
-		  while( computer->turn() == false ) computer->deal(sdeck,1);
-          calc_winner(); // since the player and computer have stayed we now need to determine the winner of the game
+		  game->Stay();
+		  RenderFromGame();
 		 }
 
-          // File - New Game menu item
+    // Game - New Game menu item.
     private: System::Void NewGame_item_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-           // calls the newgame setup function
-		   setup_newgame();
+		   game->NewGame();
+		   RenderFromGame();
 		 }
 
-          // Help - About menu item
-		  /*
-           uses the about_box class to create a new about_box
-		   and show it to the user the user can then click ok in that dialouge to
-		   close it and return to this class
-		  */
+    // Help - About menu item.
     private: System::Void menuItem3_Click_1(System::Object^  sender, System::EventArgs^  e)
 		 {
-			 // declares a new instance of the about_box class wich is a member of the blackjack namespace
-			 // then it calls the show function on the new about_box object called about
             blackjack::about_box^ about = gcnew blackjack::about_box();
-			 about->Show(); 
-			 
+		 about->Show();
 		 }
 
-
-         // Game - undo menu item
+    // Game - undo menu item.
     private: System::Void undo_item_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-             if( new_game_flag == true ){ main_statusbar->Text = L"You cannot undo a move at this time"; return; }
-			 if( pc->tscore() < 10 ) { main_statusbar->Text = L"Score is not high enough to undo last move"; return; }
-			 if( pc->get_num_cards() <= 1 ) { main_statusbar->Text = L"Cannot Undo at this time to begin a new game Ctr-N"; return; }
-		   main_statusbar->Text = L"Last Move Undone 10 points deducted from score";
-		  pc->undo(); // calls an undo function defined by the player class
-          clear_cards();   // clears out the cards
-		  display_cards(); // redraws the cards based on new information
-		  update_stats(); // score needs to be updated so this function is called
-		  /* below this line code is also used in the hit function 
-		     wich serves the function of updating certain things that need to be updated when the cards change*/
-		  	string temp = pc->get_cardlist();  // puts all the abv_name card names into a string and returns it
-             hand_textbox->Text = gcnew System::String(temp.c_str());  // sets the string(const char*) to the hand_textbox
-			 *buffer << pc->count_cards(); // ostringstream used to convert count_cards wich is the value
-			                               // of all the cards added up into a string
-			  temp = buffer->str();        // converts buffer into a string
-              cardcount_textbox->Text = gcnew System::String(temp.c_str()); // sets cardcount_textbox to the string(const char*)
-			  buffer->str(""); // clears out the buffer
-          card cur_card = pc->get_currentcard();  // gets the card object for the current card
-          cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
-          card_drawn->Image = cardlist->Images[ slotNames[ cur_card.index ] ];  // draws the current card
-		  display_bonus();
+		   game->Undo();
+		   RenderFromGame();
 		 }
 
-private: System::Void bonus_card1_Click(System::Object^  sender, System::EventArgs^  e)
+	private: System::Void bonus_card1_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		  if( pc->get_num_cards() >= 12 ) { main_statusbar->Text = L"You cannot Draw anymore cards click stay"; return; }
-		  pc->update_score( -15 );
-		  pc->add_card( deck[bv[0]-1] );
-		  bonus_card1->Image = nullptr;
-		  bonus_card1->Hide();
-			update_table();
-		  update_stats(); // score needs to be updated so this function is called
+		  game->ClaimBonus( 0 );
+		  RenderFromGame();
 		 }
 
-private: System::Void bonus_card2_Click(System::Object^  sender, System::EventArgs^  e)
+	private: System::Void bonus_card2_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		 if( pc->get_num_cards() >= 12 ) { main_statusbar->Text = L"You cannot Draw anymore cards click stay"; return; }
-		 pc->update_score( -15 );            
-		 pc->add_card( deck[bv[1]-1] );
-		 bonus_card2->Image = nullptr;
-		 bonus_card2->Hide();
-		  update_table();
-		  update_stats(); // score needs to be updated so this function is called
+		  game->ClaimBonus( 1 );
+		  RenderFromGame();
 		 }
 
-private: System::Void bonus_card3_Click(System::Object^  sender, System::EventArgs^  e)
+	private: System::Void bonus_card3_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		 if( pc->get_num_cards() >= 12 ) { main_statusbar->Text = L"You cannot Draw anymore cards click stay"; return; }
-		 pc->update_score( -15 );
-		 pc->add_card( deck[bv[2]-1] );
-		 bonus_card3->Image = nullptr;
-		 bonus_card3->Hide();
-		  update_table();
-		  update_stats(); // score needs to be updated so this function is called
+		  game->ClaimBonus( 2 );
+		  RenderFromGame();
 		 }
 
-private: System::Void bonus_card4_Click(System::Object^  sender, System::EventArgs^  e)
+	private: System::Void bonus_card4_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
-		  if( pc->get_num_cards() >= 12 ) { main_statusbar->Text = L"You cannot Draw anymore cards click stay"; return; }
-		  pc->update_score( -15 );
-		  pc->add_card( deck[bv[3]-1] );
-		  bonus_card4->Image = nullptr;
-		  bonus_card4->Hide();
-		  update_table();
-		  update_stats(); // score needs to be updated so this function is called
+		  game->ClaimBonus( 3 );
+		  RenderFromGame();
 		 }
 
-private: System::Void highscore_menu_Click(System::Object^  sender, System::EventArgs^  e)
+	private: System::Void highscore_menu_Click(System::Object^  sender, System::EventArgs^  e)
 		 {
 		   blackjack::high_score^ score_table = gcnew blackjack::high_score();
 		   score_table->Show();

@@ -74,14 +74,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="about_box.h" />
-    <ClInclude Include="card.h" />
-    <ClInclude Include="deck.h" />
     <ClInclude Include="Form1.h" />
-    <ClInclude Include="Form1_init.h" />
-    <ClInclude Include="Form1_meth_dec.h" />
     <ClInclude Include="high_score.h" />
-    <ClInclude Include="Player.h" />
-    <ClInclude Include="cardpics\resource.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
@@ -107,13 +101,21 @@
        dependencies do not flow into vcxproj builds, so reference the built DLLs directly.
        System.Drawing.Common here is the net461 type-forwarding facade: it makes the
        C++/CLI compiler (and the runtime) bind System.Drawing types to the framework's
-       System.Drawing.dll instead of the package's netstandard2.0 implementation. -->
+       System.Drawing.dll instead of the package's netstandard2.0 implementation.
+       nac.CardGame / nac.CardGame.Blackjack are the shared card + blackjack-engine
+       libraries (also netstandard2.0): the UI's game logic is now calls into them. -->
   <ItemGroup>
     <Reference Include="nac.CardImage">
       <HintPath>..\nac.CardImage\bin\Debug\netstandard2.0\nac.CardImage.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing.Common">
       <HintPath>..\nac.CardImage\bin\Debug\netstandard2.0\System.Drawing.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="nac.CardGame">
+      <HintPath>..\nac.CardGame\bin\Debug\netstandard2.0\nac.CardGame.dll</HintPath>
+    </Reference>
+    <Reference Include="nac.CardGame.Blackjack">
+      <HintPath>..\nac.CardGame.Blackjack\bin\Debug\netstandard2.0\nac.CardGame.Blackjack.dll</HintPath>
     </Reference>
   </ItemGroup>
   <!-- load icon file-->
