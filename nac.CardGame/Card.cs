@@ -1,7 +1,12 @@
 using System;
 
-namespace blackjack
+namespace nac.CardGame
 {
+    /// <summary>
+    /// A single playing card. Generic card-game primitive - carries the rank
+    /// value, suit type, display name, abbreviated name and the deck/slot index
+    /// used to look up the card's image.
+    /// </summary>
     public struct Card
     {
         public int Value { get; set; }
@@ -11,6 +16,9 @@ namespace blackjack
         public int Index { get; set; }
     }
 
+    /// <summary>
+    /// Rank values shared by every card game.
+    /// </summary>
     public static class CardValue
     {
         public const int V_JOKER = 1;
@@ -29,6 +37,13 @@ namespace blackjack
         public const int V_ACE = 11;
     }
 
+    /// <summary>
+    /// The full 64-card deck: 52 standard cards, 2 jokers and 10 bonus cards
+    /// (+1..+5 / -1..-5). Array position != Card.Index for the bonuses (the
+    /// bonuses sit at array positions 54..63 while their Index values are
+    /// 55..64), which is why image slot lookups use Card.Index and deck
+    /// subscripts use Index-1 for bonuses.
+    /// </summary>
     public static class CardDeck
     {
         public const int DECKL = 52;

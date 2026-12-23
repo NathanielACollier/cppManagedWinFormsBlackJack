@@ -8,38 +8,23 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
+using nac.CardGame;
+using nac.CardGame.Blackjack;
 
 namespace blackjack
 {
     public partial class Form1 : Form
     {
-        private Card[] sdeck;
-        private Player pc;
-        private Player computer;
-        private StringBuilder buffer;
-        private HighScoreEntry current_game;
-        private int[] bv;
-        private bool new_game_flag;
+        private BlackjackGame game;
         private ImageList cardlist;
 
-        private const string SAVE_GAME_FILE = "save_game.txt";
-        private const int DECKL = 52;
-
-        private enum PlayerType
-        {
-            PC = 0,
-            COMPUTER = 1
-        }
+        // nac.CardImage slot names (cached at load) + the card-back slot name.
+        private IReadOnlyList<string> slotNames = Array.Empty<string>();
+        private string cardBackSlotName = "";
 
         public Form1()
         {
-            sdeck = new Card[DECKL];
-            pc = new Player(false);
-            computer = new Player(true);
-            buffer = new StringBuilder();
-            new_game_flag = false;
-            bv = new int[4];
-            current_game = new HighScoreEntry();
+            game = new BlackjackGame();
             InitializeComponent();
         }
 
@@ -563,336 +548,79 @@ namespace blackjack
             base.Dispose(disposing);
         }
 
-        private void Shuffle()
-        {
-            int cur_card = 0;
-            int prev_card = 0;
-
-            for (int i = RNUM(1, 50); i < 50; ++i)
-            {
-                for (int j = 0; j < DECKL; ++j)
-                {
-                    while (cur_card == prev_card)
-                    {
-                        cur_card = RNUM(0, DECKL - 1);
-                    }
-                    sdeck[j] = CardDeck.DeckCards[cur_card];
-                    prev_card = cur_card;
-                }
-            }
-        }
-
-        private int CurrentGameScore(PlayerType id)
-        {
-            int score = 0;
-            switch (id)
-            {
-                case PlayerType.PC:
-                    score = (pc.GetGamesWon() - computer.GetGamesWon());
-                    if (score <= 0)
-                    {
-                        score = 21;
-                    }
-                    else
-                    {
-                        score *= 21;
-                    }
-                    break;
-                case PlayerType.COMPUTER:
-                    score = (computer.GetGamesWon() - pc.GetGamesWon());
-                    if (score <= 0)
-                    {
-                        score = 21;
-                    }
-                    else
-                    {
-                        score *= 21;
-                    }
-                    break;
-                default:
-                    return 0;
-            }
-            return score;
-        }
-
-        private void CalcScore(int winner)
-        {
-            int pcs = pc.GetTotalScore();
-            int ccs = computer.GetTotalScore();
-            int pcc = pc.CountCards();
-            int ccc = computer.CountCards();
-
-            if (winner == 1) pc.SetTotalScore(pcs + CurrentGameScore(PlayerType.PC));
-            if (winner == 2) computer.SetTotalScore(ccs + CurrentGameScore(PlayerType.COMPUTER));
-            if (winner == 0)
-            {
-                pc.SetTotalScore(pcs - ((pcc > 21) ? (21 - pcc) : 0));
-                computer.SetTotalScore(ccs - ((ccc > 21) ? (21 - ccc) : 0));
-            }
-        }
-
-        private void UpdateStats()
-        {
-            string player_win, comp_win, none_win, player_score, comp_score, number_games;
-            buffer.Clear();
-            buffer.Append(pc.GetGamesWon());
-            player_win = buffer.ToString();
-            buffer.Clear();
-            buffer.Append(computer.GetGamesWon());
-            comp_win = buffer.ToString();
-            buffer.Clear();
-            buffer.Append(pc.GetTotalScore());
-            player_score = buffer.ToString();
-            buffer.Clear();
-            buffer.Append(computer.GetTotalScore());
-            comp_score = buffer.ToString();
-            buffer.Clear();
-            buffer.Append(pc.GetDrawCount());
-            none_win = buffer.ToString();
-            buffer.Clear();
-            buffer.Append(pc.GetGamesWon() + computer.GetGamesWon() + pc.GetDrawCount());
-            number_games = buffer.ToString();
-            buffer.Clear();
-
-            playerscoreTextbox.Text = player_score;
-            playerwinTextbox.Text = player_win;
-            computerscoreTextbox.Text = comp_score;
-            computerwinTextbox.Text = comp_win;
-            nonewins_textbox.Text = none_win;
-            number_games_textbox.Text = number_games;
-        }
-
-        private void OutWinner(int x)
-        {
-            string temp;
-            buffer.Clear();
-            switch (x)
-            {
-                case 1:
-                    buffer.Append("Winner:           Player\n");
-                    buffer.Append("Computers Cards:  " + computer.GetCardlist() + "\n");
-                    buffer.Append("Computers Points: " + computer.CountCards() + "\n");
-                    buffer.Append("Computers Score:  " + computer.GetTotalScore() + "\n");
-                    buffer.Append("Computer Wins:    " + computer.GetGamesWon() + "\n");
-                    break;
-                case 2:
-                    buffer.Append("Winner:           Computer\n");
-                    buffer.Append("Computers Cards:  " + computer.GetCardlist() + "\n");
-                    buffer.Append("Computers Points: " + computer.CountCards() + "\n");
-                    buffer.Append("Computers Score:  " + computer.GetTotalScore() + "\n");
-                    buffer.Append("Computer Wins:    " + computer.GetGamesWon() + "\n");
-                    break;
-                case 3:
-                    buffer.Append("Winner:           None\n");
-                    buffer.Append("Computers Cards:  " + computer.GetCardlist() + "\n");
-                    buffer.Append("Computers Points: " + computer.CountCards() + "\n");
-                    buffer.Append("Computers Score:  " + computer.GetTotalScore() + "\n");
-                    buffer.Append("Computer Wins:    " + computer.GetGamesWon() + "\n");
-                    break;
-            }
-            statusLabel.Text = " Press Hit to start new game ";
-            temp = buffer.ToString();
-            handTextbox.Text = temp;
-            buffer.Clear();
-        }
-
-        private void SetupNewgame()
-        {
-            pc.NewGame();
-            computer.NewGame();
-            cardcount_textbox.Text = "0";
-            buffer.Clear();
-            ClearCards();
-        }
-
-        private void UpdateTable()
-        {
-            string temp = pc.GetCardlist();
-            handTextbox.Text = temp;
-            buffer.Clear();
-            buffer.Append(pc.CountCards());
-            temp = buffer.ToString();
-            cardcount_textbox.Text = temp;
-            buffer.Clear();
-            Card cur_card = pc.GetCurrentCard();
-            card_drawn.Image = cardlist.Images[nac.CardImage.Card.GetSlotNames()[cur_card.Index]];
-            DisplayCards();
-        }
-
-        private void CalcWinner()
-        {
-            int player_score = pc.CountCards();
-            int computer_score = computer.CountCards();
-            int winner = 0;
-
-            if (player_score <= 21 && computer_score <= 21)
-            {
-                if (player_score == 21 && computer_score == 21) winner = 0;
-                else if (player_score == 21 && computer_score < 21) winner = 1;
-                else if (player_score < 21 && computer_score == 21) winner = 2;
-                else if (player_score < 21 && computer_score < 21)
-                {
-                    if (player_score > computer_score) winner = 1;
-                    else if (player_score == computer_score) winner = 0;
-                    else winner = 2;
-                }
-            }
-            else
-            {
-                if (player_score > 21 && computer_score == 21) winner = 2;
-                else if (player_score == 21 && computer_score > 21) winner = 1;
-                else if (player_score < 21 && computer_score > 21) winner = 1;
-                else if (player_score > 21 && computer_score < 21) winner = 2;
-                else winner = 0;
-            }
-
-            if (winner == 1) pc.SetGamesWon(pc.GetGamesWon() + 1);
-            if (winner == 2) computer.SetGamesWon(computer.GetGamesWon() + 1);
-            if (winner == 0) pc.SetDrawCount(pc.GetDrawCount() + 1);
-
-            CalcScore(winner);
-            UpdateStats();
-
-            switch (winner) { case 1: OutWinner(1); break; case 2: OutWinner(2); break; case 0: OutWinner(3); break; }
-
-            new_game_flag = true;
-            Shuffle();
-        }
-
-        private void DisplayCards()
-        {
-            int x = pc.GetNumCards();
-
-            if (x == 1) return;
-            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
-            if (x >= 2) { card1.Image = cardlist.Images[slotNames[pc.GetCardIndex(0)]]; }
-            if (x >= 3) { card2.Image = cardlist.Images[slotNames[pc.GetCardIndex(1)]]; }
-            if (x >= 4) { card3.Image = cardlist.Images[slotNames[pc.GetCardIndex(2)]]; }
-            if (x >= 5) { card4.Image = cardlist.Images[slotNames[pc.GetCardIndex(3)]]; }
-            if (x >= 6) { card5.Image = cardlist.Images[slotNames[pc.GetCardIndex(4)]]; }
-            if (x >= 7) { card6.Image = cardlist.Images[slotNames[pc.GetCardIndex(5)]]; }
-            if (x >= 8) { card7.Image = cardlist.Images[slotNames[pc.GetCardIndex(6)]]; }
-            if (x >= 9) { card8.Image = cardlist.Images[slotNames[pc.GetCardIndex(7)]]; }
-            if (x >= 10) { card9.Image = cardlist.Images[slotNames[pc.GetCardIndex(8)]]; }
-            if (x >= 11) { card10.Image = cardlist.Images[slotNames[pc.GetCardIndex(9)]]; }
-            if (x >= 12) { card11.Image = cardlist.Images[slotNames[pc.GetCardIndex(10)]]; }
-        }
-
-        private void ClearCards()
-        {
-            card_drawn.Image = cardlist.Images[nac.CardImage.Card.BackSlotName];
-            card1.Image = null;
-            card2.Image = null;
-            card3.Image = null;
-            card4.Image = null;
-            card5.Image = null;
-            card6.Image = null;
-            card7.Image = null;
-            card8.Image = null;
-            card9.Image = null;
-            card10.Image = null;
-            card11.Image = null;
-            bonus_card1.Hide();
-            bonus_card2.Hide();
-            bonus_card3.Hide();
-            bonus_card4.Hide();
-            bonus_card1.Image = null;
-            bonus_card2.Image = null;
-            bonus_card3.Image = null;
-            bonus_card4.Image = null;
-        }
-
-        private void DisplayBonus()
-        {
-            int pscore = pc.CountCards();
-            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
-            if (pscore >= 15)
-            {
-                bonus_card1.Show();
-                bv[0] = RNUM(55, 64);
-                bonus_card1.Image = cardlist.Images[slotNames[bv[0]]];
-            }
-            if (pscore >= 30)
-            {
-                bonus_card2.Show();
-                bv[1] = RNUM(55, 64);
-                bonus_card2.Image = cardlist.Images[slotNames[bv[1]]];
-            }
-            if (pscore >= 45)
-            {
-                bonus_card3.Show();
-                bv[2] = RNUM(55, 64);
-                bonus_card3.Image = cardlist.Images[slotNames[bv[2]]];
-            }
-            if (pscore >= 60)
-            {
-                bonus_card4.Show();
-                bv[3] = RNUM(55, 64);
-                bonus_card4.Image = cardlist.Images[slotNames[bv[3]]];
-            }
-        }
-
-        private void WriteSaveGame()
-        {
-            try
-            {
-                using (StreamWriter fout = new StreamWriter(SAVE_GAME_FILE, true))
-                {
-                    fout.WriteLine(current_game.Date);
-                    fout.WriteLine(current_game.PlayerName);
-                    fout.WriteLine($"{current_game.PlayerScore} {current_game.ComputerScore} {current_game.PlayerWin} {current_game.ComputerWin} {current_game.NoneWin}");
-                }
-            }
-            catch
-            {
-                // The file should open but if it doesn't, usually some kind of hardware problem do something here
-            }
-        }
-
-        private void SaveGame()
-        {
-            current_game.ComputerScore = computer.GetTotalScore();
-            current_game.ComputerWin = computer.GetGamesWon();
-            current_game.Date = "Day, Month 00, 0000";
-            current_game.NoneWin = pc.GetDrawCount();
-            current_game.PlayerName = "Player Name";
-            current_game.PlayerScore = pc.GetTotalScore();
-            current_game.PlayerWin = pc.GetGamesWon();
-
-            WriteSaveGame();
-        }
-
         private void Form1_Load(object sender, EventArgs e)
         {
             LoadCardImages();
-            card_drawn.Image = cardlist.Images[nac.CardImage.Card.BackSlotName];
-            computerscoreTextbox.Text = "0";
-            computerwinTextbox.Text = "0";
-            cardcount_textbox.Text = "0";
-            playerscoreTextbox.Text = "0";
-            playerwinTextbox.Text = "0";
-            nonewins_textbox.Text = "0";
-            number_games_textbox.Text = "0";
-            handTextbox.Text = "";
-            Shuffle();
+            RenderFromGame();
+        }
+
+        // Renders every control from the current engine state. Called once at
+        // load and after every game action, so the UI stays a thin shell over
+        // the BlackjackGame engine.
+        private void RenderFromGame()
+        {
+            playerscoreTextbox.Text = game.PlayerScore.ToString();
+            playerwinTextbox.Text = game.PlayerWins.ToString();
+            computerscoreTextbox.Text = game.ComputerScore.ToString();
+            computerwinTextbox.Text = game.ComputerWins.ToString();
+            nonewins_textbox.Text = game.NoneWins.ToString();
+            number_games_textbox.Text = game.NumberGames.ToString();
+            cardcount_textbox.Text = game.CardCount.ToString();
+
+            statusLabel.Text = game.StatusMessage;
+            handTextbox.Text = game.HandText;
+
+            Card? drawn = game.DrawnCard;
+            card_drawn.Image = drawn.HasValue
+                ? cardlist.Images[slotNames[drawn.Value.Index]]
+                : cardlist.Images[cardBackSlotName];
+
+            IReadOnlyList<Card> hand = game.HandCards;
+            SetCardImage(card1, hand, 0);
+            SetCardImage(card2, hand, 1);
+            SetCardImage(card3, hand, 2);
+            SetCardImage(card4, hand, 3);
+            SetCardImage(card5, hand, 4);
+            SetCardImage(card6, hand, 5);
+            SetCardImage(card7, hand, 6);
+            SetCardImage(card8, hand, 7);
+            SetCardImage(card9, hand, 8);
+            SetCardImage(card10, hand, 9);
+            SetCardImage(card11, hand, 10);
+
+            IReadOnlyList<Card?> bonuses = game.BonusCards;
+            SetBonusImage(bonus_card1, bonuses, 0);
+            SetBonusImage(bonus_card2, bonuses, 1);
+            SetBonusImage(bonus_card3, bonuses, 2);
+            SetBonusImage(bonus_card4, bonuses, 3);
+        }
+
+        private void SetCardImage(PictureBox box, IReadOnlyList<Card> hand, int i)
+        {
+            box.Image = (i < hand.Count)
+                ? cardlist.Images[slotNames[hand[i].Index]]
+                : null;
+        }
+
+        private void SetBonusImage(PictureBox box, IReadOnlyList<Card?> bonuses, int i)
+        {
+            Card? bonus = bonuses[i];
+            if (bonus.HasValue)
+            {
+                box.Show();
+                box.Image = cardlist.Images[slotNames[bonus.Value.Index]];
+            }
+            else
+            {
+                box.Hide();
+                box.Image = null;
+            }
         }
 
         private void hit_button_Click(object sender, EventArgs e)
         {
-            if (new_game_flag == true)
-            {
-                SetupNewgame();
-                new_game_flag = false;
-            }
-            else
-            {
-                if (pc.CheckStay() == true) { statusLabel.Text = "You cannot Draw anymore cards click stay"; return; }
-            }
-            statusLabel.Text = "";
-            buffer.Clear();
-            pc.Deal(sdeck, 1);
-            UpdateTable();
-            DisplayBonus();
+            game.Hit();
+            RenderFromGame();
         }
 
         private void menuItem3_Click(object sender, EventArgs e)
@@ -901,22 +629,21 @@ namespace blackjack
 
             if (x == DialogResult.Yes)
             {
-                SaveGame();
+                game.SaveGame();
                 Application.Exit();
             }
         }
 
         private void stay_button_Click(object sender, EventArgs e)
         {
-            if (new_game_flag == true) return;
-            pc.SetStay(true);
-            while (computer.Turn() == false) computer.Deal(sdeck, 1);
-            CalcWinner();
+            game.Stay();
+            RenderFromGame();
         }
 
         private void NewGame_item_Click(object sender, EventArgs e)
         {
-            SetupNewgame();
+            game.NewGame();
+            RenderFromGame();
         }
 
         private void menuItem3_Click_1(object sender, EventArgs e)
@@ -927,68 +654,32 @@ namespace blackjack
 
         private void undo_item_Click(object sender, EventArgs e)
         {
-            if (new_game_flag == true) { statusLabel.Text = "You cannot undo a move at this time"; return; }
-            if (pc.GetTotalScore() < 10) { statusLabel.Text = "Score is not high enough to undo last move"; return; }
-            if (pc.GetNumCards() <= 1) { statusLabel.Text = "Cannot Undo at this time to begin a new game Ctr-N"; return; }
-            statusLabel.Text = "Last Move Undone 10 points deducted from score";
-            pc.Undo();
-            ClearCards();
-            DisplayCards();
-            UpdateStats();
-            string temp = pc.GetCardlist();
-            handTextbox.Text = temp;
-            buffer.Clear();
-            buffer.Append(pc.CountCards());
-            temp = buffer.ToString();
-            cardcount_textbox.Text = temp;
-            buffer.Clear();
-            Card cur_card = pc.GetCurrentCard();
-            card_drawn.Image = cardlist.Images[nac.CardImage.Card.GetSlotNames()[cur_card.Index]];
-            DisplayBonus();
+            game.Undo();
+            RenderFromGame();
         }
 
         private void bonus_card1_Click(object sender, EventArgs e)
         {
-            if (pc.GetNumCards() >= 12) { statusLabel.Text = "You cannot Draw anymore cards click stay"; return; }
-            pc.UpdateScore(-15);
-            pc.AddCard(CardDeck.DeckCards[bv[0] - 1]);
-            bonus_card1.Image = null;
-            bonus_card1.Hide();
-            UpdateTable();
-            UpdateStats();
+            game.ClaimBonus(0);
+            RenderFromGame();
         }
 
         private void bonus_card2_Click(object sender, EventArgs e)
         {
-            if (pc.GetNumCards() >= 12) { statusLabel.Text = "You cannot Draw anymore cards click stay"; return; }
-            pc.UpdateScore(-15);
-            pc.AddCard(CardDeck.DeckCards[bv[1] - 1]);
-            bonus_card2.Image = null;
-            bonus_card2.Hide();
-            UpdateTable();
-            UpdateStats();
+            game.ClaimBonus(1);
+            RenderFromGame();
         }
 
         private void bonus_card3_Click(object sender, EventArgs e)
         {
-            if (pc.GetNumCards() >= 12) { statusLabel.Text = "You cannot Draw anymore cards click stay"; return; }
-            pc.UpdateScore(-15);
-            pc.AddCard(CardDeck.DeckCards[bv[2] - 1]);
-            bonus_card3.Image = null;
-            bonus_card3.Hide();
-            UpdateTable();
-            UpdateStats();
+            game.ClaimBonus(2);
+            RenderFromGame();
         }
 
         private void bonus_card4_Click(object sender, EventArgs e)
         {
-            if (pc.GetNumCards() >= 12) { statusLabel.Text = "You cannot Draw anymore cards click stay"; return; }
-            pc.UpdateScore(-15);
-            pc.AddCard(CardDeck.DeckCards[bv[3] - 1]);
-            bonus_card4.Image = null;
-            bonus_card4.Hide();
-            UpdateTable();
-            UpdateStats();
+            game.ClaimBonus(3);
+            RenderFromGame();
         }
 
         private void highscore_menu_Click(object sender, EventArgs e)
@@ -997,17 +688,13 @@ namespace blackjack
             score_table.Show();
         }
 
-        private static int RNUM(int min, int max)
-        {
-            return new Random().Next(min, max + 1);
-        }
-
         private void LoadCardImages()
         {
             cardlist.ImageSize = new Size(71, 96);
             cardlist.ColorDepth = ColorDepth.Depth24Bit;
 
-            IReadOnlyList<string> slotNames = nac.CardImage.Card.GetSlotNames();
+            slotNames = nac.CardImage.Card.GetSlotNames();
+            cardBackSlotName = nac.CardImage.Card.BackSlotName;
 
             for (int slot = 0; slot < slotNames.Count; slot++)
             {

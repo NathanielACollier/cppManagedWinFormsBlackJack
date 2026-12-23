@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj" />
+    <ProjectReference Include="..\nac.CardGame\nac.CardGame.csproj" />
+    <ProjectReference Include="..\nac.CardGame.Blackjack\nac.CardGame.Blackjack.csproj" />
   </ItemGroup>
 
   <ItemGroup>

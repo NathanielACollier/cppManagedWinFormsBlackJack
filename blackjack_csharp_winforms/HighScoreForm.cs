@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using nac.CardGame.Blackjack;
 
 namespace blackjack
 {
@@ -14,8 +15,6 @@ namespace blackjack
     /// </summary>
     public partial class HighScoreForm : Form
     {
-        private const string SAVE_GAME_FILE = "save_game.txt";
-
         private List<HighScoreEntry> saveGameList;
 
         public HighScoreForm()
@@ -48,53 +47,12 @@ namespace blackjack
         }
 
         /// <summary>
-        /// Loads the saved games from save_game.txt and writes the score table.
-        /// Each record is three lines: the date, the player name, then five
-        /// space separated numbers (player score, computer score, player wins,
-        /// computer wins, none wins).
+        /// Loads the saved games from save_game.txt (parsing lives in the shared
+        /// BlackjackGame engine) and writes the score table.
         /// </summary>
         private void LoadSaveGame()
         {
-            try
-            {
-                if (File.Exists(SAVE_GAME_FILE))
-                {
-                    using (StreamReader fin = new StreamReader(SAVE_GAME_FILE))
-                    {
-                        string? line;
-                        while ((line = fin.ReadLine()) != null)
-                        {
-                            HighScoreEntry entry = new HighScoreEntry();
-                            entry.Date = line;
-                            entry.PlayerName = fin.ReadLine() ?? "";
-
-                            string? scores = fin.ReadLine();
-                            if (scores == null)
-                            {
-                                break; // Incomplete record.
-                            }
-
-                            string[] parts = scores.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                            if (parts.Length < 5)
-                            {
-                                break; // Incomplete record.
-                            }
-
-                            entry.PlayerScore = int.Parse(parts[0]);
-                            entry.ComputerScore = int.Parse(parts[1]);
-                            entry.PlayerWin = int.Parse(parts[2]);
-                            entry.ComputerWin = int.Parse(parts[3]);
-                            entry.NoneWin = int.Parse(parts[4]);
-
-                            saveGameList.Add(entry);
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // If the file cannot be read, show whatever was parsed so far.
-            }
+            saveGameList = BlackjackGame.LoadHighScoreEntries();
 
             WriteScoreTable(); // write the score table to the screen
         }

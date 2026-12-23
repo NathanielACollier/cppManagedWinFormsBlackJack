@@ -1,8 +1,15 @@
 using System;
 using System.Text;
+using nac.CardGame;
 
-namespace blackjack
+namespace nac.CardGame.Blackjack
 {
+    /// <summary>
+    /// One seat at the blackjack table (human or computer). Holds the hand,
+    /// the running card total, match score and win/draw counts, and implements
+    /// dealing, the ace-to-joker bust rule, undo and the computer's hit/stay
+    /// decision.
+    /// </summary>
     public class Player
     {
         private int games_won;
@@ -134,6 +141,15 @@ namespace blackjack
         public int GetCardIndex(int x)
         {
             return hand[x].Index;
+        }
+
+        /// <summary>
+        /// The card held at hand position <paramref name="x"/> (0-based).
+        /// Additive accessor used by the UI layer to render the hand.
+        /// </summary>
+        public Card GetHandCard(int x)
+        {
+            return hand[x];
         }
 
         public void Undo()

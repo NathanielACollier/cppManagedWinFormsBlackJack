@@ -13,5 +13,7 @@
     <Platform Project="Win32" />
   </Project>
   <Project Path="nac.CardImage/nac.CardImage.csproj" Id="2d77a8ae-0762-46a5-9bd2-b1d5fcb04fe0" />
+  <Project Path="nac.CardGame/nac.CardGame.csproj" />
+  <Project Path="nac.CardGame.Blackjack/nac.CardGame.Blackjack.csproj" />
   <Project Path="Tests/Tests.csproj" Id="5f60ad24-d71b-4bc4-a794-ede54ffb439e" />
 </Solution>

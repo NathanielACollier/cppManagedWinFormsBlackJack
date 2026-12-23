@@ -1,7 +1,11 @@
 using System;
 
-namespace blackjack
+namespace nac.CardGame.Blackjack
 {
+    /// <summary>
+    /// A saved high-score record: the date, the player name and five scores
+    /// (player score, computer score, player wins, computer wins, none wins).
+    /// </summary>
     public class HighScoreEntry
     {
         public string Date { get; set; }
