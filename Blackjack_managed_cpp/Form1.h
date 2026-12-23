@@ -56,7 +56,8 @@ namespace blackjack
     private: System::Windows::Forms::MainMenu^  MainMenu;
 	private: System::Windows::Forms::MenuItem^  NewGame_item;
 	private: System::Windows::Forms::MenuItem^  menuItem2;
-	private: System::Windows::Forms::StatusBar^  main_statusbar;
+	private: System::Windows::Forms::StatusStrip^  main_statusbar;
+	private: System::Windows::Forms::ToolStripStatusLabel^  statusLabel;
 	private: System::Windows::Forms::PictureBox^  card_drawn;
 	private: System::Windows::Forms::ImageList^  cardlist;
 	private: System::Windows::Forms::PictureBox^  card2;
@@ -127,7 +128,7 @@ protected:
 		cardcount_textbox->Text = game->CardCount.ToString();
 
 		// Status bar + hand list.
-		main_statusbar->Text = game->StatusMessage;
+		statusLabel->Text = game->StatusMessage;
 		hand_textbox->Text = game->HandText;
 
 		cli::array<String^>^ slotNames = nac::CardImage::Card::GetSlotNames();
@@ -207,7 +208,8 @@ protected:
 			this->PlayerScoreLabel = gcnew System::Windows::Forms::Label();
 			this->hit_button = gcnew System::Windows::Forms::Button();
 			this->stay_button = gcnew System::Windows::Forms::Button();
-			this->main_statusbar = gcnew System::Windows::Forms::StatusBar();
+			this->main_statusbar = gcnew System::Windows::Forms::StatusStrip();
+			this->statusLabel = gcnew System::Windows::Forms::ToolStripStatusLabel();
 			this->card_drawn = gcnew System::Windows::Forms::PictureBox();
 			this->cardlist = gcnew System::Windows::Forms::ImageList(this->components);
 			this->card2 = gcnew System::Windows::Forms::PictureBox();
@@ -428,10 +430,23 @@ protected:
 			// 
 			// main_statusbar
 			// 
+			this->main_statusbar->Items->Add(this->statusLabel);
 			this->main_statusbar->Location = System::Drawing::Point(0, 427);
             this->main_statusbar->Name = L"main_statusbar";
 			this->main_statusbar->Size = System::Drawing::Size(728, 22);
 			this->main_statusbar->TabIndex = 14;
+			this->main_statusbar->BackColor = System::Drawing::Color::Black;
+			// 
+			// statusLabel
+			// 
+			this->statusLabel->Name = L"statusLabel";
+			this->statusLabel->Size = System::Drawing::Size(713, 17);
+			this->statusLabel->Spring = true;
+			this->statusLabel->Text = L"";
+			// Make the status message stand out: bold red on black.
+			this->statusLabel->BackColor = System::Drawing::Color::Black;
+			this->statusLabel->ForeColor = System::Drawing::Color::Red;
+			this->statusLabel->Font = gcnew System::Drawing::Font(this->Font, System::Drawing::FontStyle::Bold);
 			// 
 			// card_drawn
 			// 
