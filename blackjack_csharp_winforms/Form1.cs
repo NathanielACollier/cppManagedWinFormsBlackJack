@@ -273,12 +273,17 @@ namespace blackjack
             this.main_statusbar.Name = "main_statusbar";
             this.main_statusbar.Size = new System.Drawing.Size(728, 22);
             this.main_statusbar.TabIndex = 14;
+            this.main_statusbar.BackColor = System.Drawing.Color.Black;
 
             // statusLabel
             this.statusLabel.Name = "statusLabel";
             this.statusLabel.Size = new System.Drawing.Size(713, 17);
             this.statusLabel.Spring = true;
             this.statusLabel.Text = "";
+            // Make the status message stand out: bold red on black.
+            this.statusLabel.BackColor = System.Drawing.Color.Black;
+            this.statusLabel.ForeColor = System.Drawing.Color.Red;
+            this.statusLabel.Font = new System.Drawing.Font(this.Font, System.Drawing.FontStyle.Bold);
 
             // card_drawn
             this.card_drawn.Location = new System.Drawing.Point(16, 184);
