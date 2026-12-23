@@ -238,9 +238,13 @@ namespace nac.CardGame.Blackjack
             }
         }
 
+        // Single shared Random - see BlackjackGame.RNUM for why per-call
+        // new Random() is avoided (slow, and same-seed spins on .NET FX).
+        private static readonly Random rng = new Random();
+
         private static int RNUM(int min, int max)
         {
-            return new Random().Next(min, max + 1);
+            return rng.Next(min, max + 1);
         }
     }
 }

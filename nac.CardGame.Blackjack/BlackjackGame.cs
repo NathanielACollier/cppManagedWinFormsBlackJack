@@ -493,9 +493,17 @@ namespace nac.CardGame.Blackjack
             }
         }
 
+        // A single shared Random. Allocating a new Random() per call is slow,
+        // and on .NET Framework consecutive instances created within the same
+        // clock tick get the same seed and return the same value - which made
+        // Shuffle()'s "redraw until different" loop spin and froze the UI for
+        // about a second on Stay. One well-seeded instance is fast and correct
+        // on every runtime.
+        private static readonly Random rng = new Random();
+
         private static int RNUM(int min, int max)
         {
-            return new Random().Next(min, max + 1);
+            return rng.Next(min, max + 1);
         }
     }
 }
