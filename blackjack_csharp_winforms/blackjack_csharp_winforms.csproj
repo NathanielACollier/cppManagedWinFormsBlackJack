@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj" />
+    <ProjectReference Include="..\nac.CardGame\nac.CardGame.csproj" />
+    <ProjectReference Include="..\nac.CardGame.Blackjack\nac.CardGame.Blackjack.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- App/form icon (copied from Blackjack_managed_cpp) -->
+    <None Update="blackjack.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ApplicationIcon>blackjack.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

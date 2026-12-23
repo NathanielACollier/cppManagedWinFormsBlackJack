@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nac.Forms" Version="12.2.2.2" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <ProjectReference Include="..\nac.CardImage\nac.CardImage.csproj" />
+    <ProjectReference Include="..\nac.CardGame.Blackjack\nac.CardGame.Blackjack.csproj" />
+  </ItemGroup>
+
+</Project>
