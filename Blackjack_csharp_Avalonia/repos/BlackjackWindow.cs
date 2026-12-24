@@ -69,11 +69,6 @@ internal sealed class BlackjackWindow
     // each row line up in columns (WinForms positions them at fixed x).
     private static readonly Style StatValueStyle = new Style { width = 60 };
 
-    // The card slot images - the WinForms PictureBoxes are 71x96. Undrawn
-    // slots stay visible but empty (the engine sets the model to null, which
-    // renders a transparent image), just like WinForms' empty PictureBoxes.
-    private static readonly Style CardImageStyle = new Style { width = 71, height = 96 };
-
     // ------------------------------------------------------------------ UI
 
     public void BuildUi(Form form)
@@ -192,20 +187,28 @@ internal sealed class BlackjackWindow
             // row 2 = card6..11. Undrawn slots stay visible but empty (the
             // engine sets the model to null -> a transparent image), exactly
             // like the WinForms PictureBoxes whose Image is left null.
-            mid.VerticalStack(cards =>
+            //
+            // Grid-based (VerticalGroup/HorizontalGroup, NOT the Stack
+            // variants) so the cells are star-sized and the cards scale with
+            // the window: the two rows split the table's height (heightPercent
+            // 50 each) and the six columns split each row's width (Avalonia's
+            // Row/ColumnDefinition default to a 1* star share). The card
+            // images carry no fixed width/height, so they stretch to fill
+            // their cell - keeping the 71:96 aspect via Stretch.Uniform.
+            mid.VerticalGroup(cards =>
             {
-                cards.HorizontalStack(row1 =>
+                cards.HorizontalGroup(row1 =>
                 {
-                    row1.Image("card_drawn", CardImageStyle);
+                    row1.Image("card_drawn");
                     for (int i = 0; i < 5; i++)
-                        row1.Image("card_" + i, CardImageStyle);
-                });
-                cards.HorizontalStack(row2 =>
+                        row1.Image("card_" + i);
+                }, style: new Style { heightPercent = 50 });
+                cards.HorizontalGroup(row2 =>
                 {
                     for (int i = 5; i < HAND_SLOTS; i++)
-                        row2.Image("card_" + i, CardImageStyle);
-                });
-            }, new Style { widthPercent = 72 });
+                        row2.Image("card_" + i);
+                }, style: new Style { heightPercent = 50 });
+            }, style: new Style { widthPercent = 72 });
 
             // Bonus cards (click to claim) in a 2x2 grid, mirroring the
             // WinForms bonus_card1..4. Hidden until earned.
